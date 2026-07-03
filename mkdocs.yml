@@ -1,0 +1,101 @@
+site_name: Bunting
+site_description: Self-hosted feature flags for Apple and Android apps
+site_url: https://benjaminbriggs.github.io/Bunting-Documentation/
+repo_url: https://github.com/BenjaminBriggs/Bunting-Admin
+repo_name: BenjaminBriggs/Bunting-Admin
+edit_uri: ""
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/favicon.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - getting-started/index.md
+      - Deploy the Admin: getting-started/deploy-admin.md
+      - Swift Quickstart: getting-started/swift-quickstart.md
+      - Android Quickstart: getting-started/android-quickstart.md
+  - Using the Dashboard:
+      - dashboard/index.md
+      - Create a Feature Flag: dashboard/create-a-flag.md
+      - Turn a Feature On or Off: dashboard/kill-switch.md
+      - Run an A/B Test: dashboard/ab-test.md
+      - Run a Gradual Rollout: dashboard/gradual-rollout.md
+      - Publish Your Changes: dashboard/publishing.md
+      - Understand Environments: dashboard/environments.md
+  - Developer Guides:
+      - developers/index.md
+      - Swift SDK:
+          - Installation & Configuration: developers/swift/installation.md
+          - Reading Flags: developers/swift/reading-flags.md
+          - Typed Accessors & Plugins: developers/swift/codegen.md
+          - Overrides, Debug UI & Testing: developers/swift/debugging.md
+          - Events, Identity & Advanced: developers/swift/advanced.md
+      - Android SDK:
+          - Installation & Configuration: developers/android/installation.md
+          - Reading Flags: developers/android/reading-flags.md
+          - Typed Accessors & Gradle Plugin: developers/android/codegen.md
+          - Overrides & Debug UI: developers/android/debugging.md
+          - Differences from the Swift SDK: developers/android/differences.md
+      - Operating the Admin:
+          - Local Development: developers/admin/local-development.md
+          - Production Deployment: developers/admin/production-deployment.md
+          - Authentication & Access Control: developers/admin/authentication.md
+          - Signing Keys & Security Operations: developers/admin/key-management.md
+  - Concepts:
+      - concepts/index.md
+      - Flags, Variants & Environments: concepts/flags-and-variants.md
+      - Bucketing & Evaluation: concepts/bucketing-and-evaluation.md
+      - Security Model: concepts/security-model.md
+      - Design Decisions: concepts/design-decisions.md
+  - Reference:
+      - reference/index.md
+      - Config Artifact (config.json): reference/config-artifact.md
+      - Config Fingerprint: reference/config-fingerprint.md
+      - Admin API: reference/admin-api.md
+      - Troubleshooting: reference/troubleshooting.md
