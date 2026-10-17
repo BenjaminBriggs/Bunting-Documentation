@@ -4,11 +4,11 @@ This page is the operator's guide to the RS256 keys that sign every published `c
 
 ## Key lifecycle at a glance
 
-1. **Generate**: an ADMIN creates an RSA-2048 key pair in the admin UI. The private key is encrypted before it ever touches the database.
-2. **Distribute**: the public key (PEM, SPKI format) is embedded in the app bundle via the bootstrap plist (`BuntingConfig.plist`), under the `public_keys` array as a `kid`/PEM pair.
-3. **Sign**: every publish signs the exact bytes of `config.json` with the active key as a detached JWS (RS256), with the key's `kid` in the protected header.
+1. **Generate**: creating an app mints an RSA-2048 key pair for it, two in fact: an `ACTIVE` key and a `STANDBY` key. The private halves are encrypted before they ever touch the database.
+2. **Distribute**: the public keys (PEM, SPKI format) go into the app bundle via the bootstrap file you download from the admin (`BuntingConfig.plist` on Apple platforms, `bunting_config.json` on Android), under `public_keys` as `kid`/PEM pairs. Every download includes the standby key.
+3. **Sign**: every publish signs the exact bytes of `config.json` with the `ACTIVE` key as a detached JWS (RS256), with the key's `kid` in the protected header.
 4. **Verify**: SDK clients verify offline against the embedded public keys; they never fetch keys at runtime.
-5. **Rotate**: a new key is introduced alongside the old one; app updates carry both public keys during the transition.
+5. **Rotate**: activate the standby key, mint a new standby, and ship builds that carry the new set. See [Planned rotation](#planned-rotation).
 
 The `kid` is a stable string (e.g. `"v1"`, `"2026-01"`) that identifies which public key verifies a given signature. It is set when the key is generated.
 
@@ -19,7 +19,7 @@ Keys are generated inside the app using Node's `crypto.generateKeyPair` (RSA-204
 - **Public key**: a PEM in SPKI format (the standard `-----BEGIN PUBLIC KEY-----` header, not `-----BEGIN RSA PUBLIC KEY-----`). Stored unencrypted; this is the value distributed to SDK clients via the bootstrap plist.
 - **Private key**: a PKCS#8 PEM, encrypted immediately before being written to the database. It is never stored as plaintext, never exposed to SDK clients, and never included in any published artifact.
 
-Only ADMIN users can generate and rotate signing keys; see [Roles](authentication.md#roles).
+Only ADMIN users can generate, rotate, export, import, or delete signing keys; see [Roles](authentication.md#roles). The mutating key endpoints return `403` for anyone else.
 
 ## Protect private keys at rest
 
@@ -67,38 +67,73 @@ or, for KMS:
 
 Legacy plaintext PEM rows (created before encryption was added) are accepted transparently and re-encrypted on the next write.
 
-## Rotate keys with zero downtime
+## Key states
 
-Because public keys are embedded in shipped app bundles, rotation requires coordinating the admin publish cycle with app releases. Keys are designed to be long-lived (a year or more), which minimizes the window during which in-field builds carrying only the old key would reject configs signed with a new one. The SDK supports multiple embedded public keys simultaneously; there is no maximum, and key lookup is a linear scan of a small array done once per fetch.
+Every key belongs to one app and has exactly one state:
 
-**Safe rotation steps:**
+| State | Signs publishes | In downloaded bootstrap files | What you can do |
+|---|---|---|---|
+| `ACTIVE` | Yes (exactly one per app) | Yes, listed first | Becomes `STANDBY` only when another key is activated |
+| `STANDBY` | No | Yes | Activate it (it becomes `ACTIVE`), or retire it |
+| `RETIRED` | No, and never again | No | Delete it |
 
-1. Generate a new signing key in the admin UI. It is created inactive (`isActive = false`); the old key continues signing.
-2. Add the new key's `kid` and public key PEM to `BuntingConfig.plist` alongside the existing entry, and ship this app update.
-3. Once the update has reached an acceptable percentage of your user base, activate the new key in the admin UI. New publishes are signed with the new key, and the `kid` in new signatures matches the new entry.
-4. Builds carrying both keys verify against whichever `kid` appears in the signature; builds that only carry the old key continue to work until the old key is deactivated.
-5. Deactivate the old key only after you are confident old builds are no longer in use. The old public key in shipped binaries does nothing once no signatures reference its `kid`.
+- The `ACTIVE` key can't be retired or deleted. Activate a standby key first.
+- **Only retired keys can be deleted.** Deleting destroys the private half, so export it first if you might ever need it.
+- Activation is atomic: the previous `ACTIVE` key drops to `STANDBY` in the same transaction, so it stays trusted and stays in new bootstrap files.
+- A retired key can never be re-activated.
+- **New standby key** (Settings → Signing keys) always creates a `STANDBY` key.
+- Every publish and every bootstrap download first makes sure the app has an `ACTIVE` key and at least one `STANDBY` key, minting a standby when none is left. So every bootstrap file you download already trusts the next key.
+
+The SDK trusts exactly the public keys that were in the bootstrap file when the app was built. A config signed by any other key is rejected, and the app keeps its last cached config. That is why bootstrap files list every non-retired key: a binary built today trusts the current `ACTIVE` key and every `STANDBY` key, so activating one of those standbys later doesn't break it.
+
+## Planned rotation
+
+Keys are designed to be long-lived (a year or more). Rotation is always: make sure the key you are about to sign with is already in the builds you care about, then switch to it.
+
+1. In **Settings → Signing keys**, confirm the app has a `STANDBY` key. Apps created by this version of the admin have one from the start, and every build made from a bootstrap file downloaded since then trusts it.
+2. **Activate** the standby key. New publishes are signed with it, and the previous active key becomes `STANDBY` (still trusted, still in new bootstrap files).
+3. Click **New standby key** to mint the next rotation target.
+4. **Publish**, so the live `config.json` is signed with the newly active key. Builds that trust it verify the new config; builds that don't keep their last cached config.
+5. Download fresh bootstrap files and **ship new binaries**. They trust the new active key, the previous key, and the new standby key.
+6. When the binaries that only trust the previous key have aged out, **retire** it, and optionally export and then delete it.
+
+Step 2 only keeps every build working when the standby key was created before those builds' bootstrap files were downloaded. Keys created later (including imported keys) are only trusted by builds made after they were added.
 
 **Do not:**
 
-- **Deactivate the old key before shipping the plist update.** In-field apps carrying only the old public key will fail verification of any config signed with the new key, falling back to cached or seed data until they update.
-- **Delete private keys from the database**: the app may need to re-sign historical configs.
+- Activate a key your shipped builds don't trust. They will reject every config published afterwards.
+- Retire a key while builds that only trust it are still in use, unless it is compromised.
+- Delete a key you haven't exported.
+
+## Export and import keys
+
+An admin can export a key (Settings → Signing keys → **Export**) as a passphrase-encrypted JSON file. Use it for an offline backup, or to move an app to another admin instance without breaking shipped builds.
+
+- The passphrase must be at least 12 characters. The private key is encrypted with AES-256-GCM under a key derived from the passphrase with scrypt, and the key's metadata is authenticated, so editing the file makes import fail.
+- **Import** adds the key to the target app as a `STANDBY` key with its original `kid`. It checks that the key is RSA of at least 2048 bits, then re-encrypts it with this instance's at-rest scheme.
+- Key IDs are unique per instance, so a key can't be imported while a key with the same `kid` or the same key material exists anywhere on the instance. To move a key between apps on one instance, export it, retire and delete it in the source app, then import it.
+- Anyone with the file and the passphrase can sign configs your apps will trust. Store the file and the passphrase separately, ideally in a secrets manager. Neither the passphrase nor key material is ever logged; export and import are recorded in the activity log by key ID only.
 
 ## Respond to a suspected compromise
 
-What a compromise means depends on which secret leaked:
+**Private signing key.** Signature verification is the integrity boundary of the whole system, so a private-key holder can produce artifacts that any build embedding the matching public key will accept. There is no real-time revocation: devices trust whatever public keys are in their bootstrap, so removing trust in a compromised key means shipping new binaries.
 
-**Private signing key.** Signature verification is the integrity boundary of the whole system, so a private-key holder can produce artifacts that any build embedding the matching public key will accept. Two documented limitations shape the response:
+1. **Retire** the compromised key if it is `STANDBY`. If it is `ACTIVE`, first **activate** a standby key that was not exposed, then retire the compromised one. Retiring removes it from new bootstrap files, and it can never sign again from this instance.
+2. **Publish** immediately so the live config is signed with the uncompromised key. Every build shipped since that standby key was minted verifies the new signatures straight away.
+3. Mint a **new standby key**, download fresh bootstrap files, and **ship new binaries** that no longer trust the compromised key. Builds already in the field keep trusting it until they update, so an attacker holding the private key can serve them a forged config in the meantime.
+4. Investigate how the key leaked (database access, `SIGNING_KEY_SECRET` or KMS permissions, export files) before relying on the remaining keys.
 
-- **There is no real-time revocation.** Deactivating a key in the admin only stops *your* publishes from using it; devices trust whatever public keys are in their bundled plist, so removing trust in a compromised key requires shipping an app update whose plist omits it.
-- **Replay is possible.** Signatures have no expiry and `config_version` is not checked for monotonicity, so an attacker controlling the CDN or object storage can replay any previously-signed artifact indefinitely. Short cache TTLs and key rotation bound the exposure window but do not eliminate it.
+If no uncompromised standby key exists, you have to activate a key that shipped builds don't trust. Those builds then stop receiving updates (they keep their last cached config) until users install a new binary.
 
-The remedy is therefore the rotation procedure above, run urgently: generate a new key, ship a plist update carrying the new key, and activate it. Note the documented trade-off: deactivating the compromised key before the update reaches your user base makes old-key-only builds fail verification and fall back to cached or seed data until they update. That fallback is safe by design ("fallback-not-fail"), but it means those builds stop receiving new configs.
+**Replay** is also possible: signatures have no expiry and `config_version` is not checked for monotonicity, so an attacker controlling the CDN or object storage can replay any previously-signed artifact. Short cache TTLs and key rotation bound the exposure but do not eliminate it.
 
 **At-rest encryption secret (`SIGNING_KEY_SECRET`).** Rotate it, re-encrypting all stored private keys before removing the old value. If the secret leaked alongside database access, treat the private keys themselves as compromised and rotate them too.
 
-!!! warning "TODO"
-    The source material documents the zero-downtime rotation procedure and the revocation/replay limitations, but no dedicated incident-response runbook for a confirmed compromise (e.g. whether to accept the fallback cost and deactivate the compromised key immediately, or how to purge attacker-published artifacts from the CDN).
+## Deleting an app
+
+Signing keys never cascade with their app. Deleting an app is admin-only and requires you to type the app's identifier to confirm. The admin refuses while the app still has signing keys unless you also explicitly confirm deleting them; the dialog lists the keys, with export buttons, and an acknowledgment checkbox first.
+
+The app's last `config.json` stays in storage, so shipped binaries keep using it, but they will never receive another update. If those binaries are still live, deleting the app and its keys breaks verification for them permanently: even if you recreate an app with the same identifier, its configs are signed with new keys those builds don't trust. Export the keys first if you might ever restore the app, and import them into the recreated app before its first publish.
 
 ## Routine security operations
 
@@ -108,7 +143,7 @@ Beyond key handling, operators are responsible for:
 | --- | --- |
 | Secret rotation | Rotate `NEXTAUTH_SECRET` and `SIGNING_KEY_SECRET` on a schedule; re-encrypt signing keys after rotating `SIGNING_KEY_SECRET` |
 | Audit-log retention | The `audit_logs` (publish ledger), `activity_logs` (entity change trail), and `publications` tables grow unbounded; set a retention policy or scheduled pruning |
-| Database backups | Use your Postgres provider's snapshot / PITR capability |
+| Database backups | Use your Postgres provider's snapshot / PITR capability, or the bundled backups in the deploy bundle; a restored database only signs if you still have the `SIGNING_KEY_SECRET` (or KMS key) in use when the dump was taken |
 | TLS | Terminate at the reverse proxy; never expose port 3000 directly |
 
 See [Production deployment](production-deployment.md) for the full operator checklist, and note that `config.json` is a public artifact served from a CDN, so do not put secrets, PII, or sensitive business logic in flag configurations.

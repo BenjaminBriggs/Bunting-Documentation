@@ -123,20 +123,24 @@ There are two roles: `ADMIN` and `DEVELOPER`.
 - Publish config artifacts to S3 (see [Publishing changes](../../dashboard/publishing.md))
 - Manage the access list (add/remove email and domain entries)
 - View and update all user roles via `/api/users`
-- Generate and rotate signing keys
+- Manage signing keys: create, activate, retire, delete (retired keys only), export and import
+- Update and delete apps (deleting requires typing the app identifier and confirming signing-key deletion)
 
 ### DEVELOPER
 
-- Full dashboard access: create and edit flags, tests, rollouts, and apps
+- Create and edit flags, tests, and rollouts, and create apps
 - Cannot publish config artifacts
+- Cannot update or delete apps
 - Cannot access **Settings → Team** (user management)
-- Cannot manage signing keys
+- Cannot manage signing keys (they can see the key list)
+
+The dashboard learns the signed-in user and their role from `GET /api/me`, which works the same in `oidc` and `proxy` mode. In `proxy` mode the whole dashboard works from that identity, and there is no sign-out control, because the proxy owns the session.
 
 An admin cannot demote their own account to `DEVELOPER`.
 
 ### How authorization is enforced
 
-Authentication is enforced globally in middleware: unauthenticated requests are rejected (401 for `/api/*`, a redirect otherwise) before reaching any route handler. Authorization (role checks) is enforced per-route: publish, key management (writes), activity, users, and access-list routes are ADMIN-only; apps, flags, tests, rollouts, key reads, and config decode are open to any authenticated user. Defense-in-depth at the network layer (reverse proxy, IAP, or private network) is still recommended.
+Authentication is enforced globally in middleware: unauthenticated requests are rejected (401 for `/api/*`, a redirect otherwise) before reaching any route handler. Authorization (role checks) is enforced per-route: publish, key management (writes, including export and import), app update and delete, activity, users, and access-list routes are ADMIN-only; app reads and creation, flags, tests, rollouts, key reads, and config decode are open to any authenticated user. Defense-in-depth at the network layer (reverse proxy, IAP, or private network) is still recommended.
 
 ## Session configuration
 

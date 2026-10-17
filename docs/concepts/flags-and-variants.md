@@ -9,7 +9,9 @@ For the resolution algorithm and bucketing math, see [Bucketing & Evaluation](bu
 Each flag has:
 
 - **A key**: a namespaced `snake_case` identifier (e.g., `store/use_new_paywall_design`). The `/` separator creates logical namespaces; the codegen plugins use these to generate nested typed accessors ([Swift](../developers/swift/codegen.md), [Android](../developers/android/codegen.md)).
-- **A type**: determines how the value is stored, validated, and exposed to the app.
+- **A type**: determines how the value is stored, validated, and exposed to the app. Values decode by this declared type, never by their JSON shape (see the [decoding rules](../reference/config-artifact.md#decoding-rules-v1-contract)).
+
+A flag's key and type are immutable after creation, because apps ship generated accessors for both.
 - **Per-environment defaults and variants**: every flag carries independent configuration for each of the three environments.
 
 ### Flag types
@@ -20,8 +22,8 @@ Each flag has:
 | `string` | `String` | Arbitrary text values |
 | `int` | `Int` | Integer values |
 | `double` | `Double` | Floating-point values |
-| `date` | `Date` | ISO 8601 string in the config; parsed by the SDK |
-| `json` | `Data` / `JSONData` | Arbitrary JSON stored as a UTF-8 string in the config; the SDK exposes raw bytes for decoding |
+| `date` | `Date` | ISO 8601 UTC instant in the config (at most millisecond precision); parsed by the SDK |
+| `json` | `Data` / `JSONData` | JSON text stored as a string in the config (never a raw object); the SDK exposes raw bytes for decoding |
 
 !!! note "Kotlin type mapping"
     On Android, `int` flags surface as `Long`, `date` as `java.time.Instant`, and `json` as `ByteArray?`. See [Reading flags on Android](../developers/android/reading-flags.md).
@@ -145,7 +147,7 @@ Use rollout variants for gradual feature exposure where group identity doesn't m
 
 Tests and rollouts are defined at the top level of the config (outside flags) and referenced by variant objects, so one test or rollout can drive variants on several flags.
 
-A **test** defines named groups with percentage allocations that must sum to 100, plus a `salt` used for bucketing. A test variant maps each group name to a flag value; a user is assigned to exactly one group, and that assignment is stable across sessions. Tests can also carry top-level conditions; if those don't pass, the user is excluded from the test entirely and evaluation continues to the next variant or default.
+A **test** defines uniquely named groups with integer percentage allocations that sum to 100 or less, plus a `salt` used for bucketing. A test variant maps each group name to a flag value; a user is assigned to at most one group, and that assignment is stable across sessions. If the percentages sum to under 100, or the user's group has no value for a flag, the user is not in the test for that flag and gets the next variant or the default. Tests can also carry top-level conditions; if those don't pass, the user is excluded from the test entirely and evaluation continues to the next variant or default.
 
 A **rollout** defines a single percentage threshold and a `salt`. Users whose bucket falls within the percentage get the variant's value; there are no named groups, so a user is either in or out.
 

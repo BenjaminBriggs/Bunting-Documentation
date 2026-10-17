@@ -19,6 +19,6 @@ Pushes to `main` trigger `.github/workflows/deploy.yml`, which builds with `mkdo
 
 ## Related repositories
 
-- [Bunting-Admin](https://github.com/BenjaminBriggs/Bunting-Admin) — web admin for authoring, signing, and publishing flag configs
-- [Bunting-Swift](https://github.com/BenjaminBriggs/Bunting-Swift) — Swift SDK for Apple platforms
-- [Bunting-Android](https://github.com/BenjaminBriggs/Bunting-Android) — Kotlin SDK for Android
+- [Bunting-Admin](https://github.com/BenjaminBriggs/Bunting-Admin): web admin for authoring, signing, and publishing flag configs
+- [Bunting-Swift](https://github.com/BenjaminBriggs/Bunting-Swift): Swift SDK for Apple platforms
+- [Bunting-Android](https://github.com/BenjaminBriggs/Bunting-Android): Kotlin SDK for Android

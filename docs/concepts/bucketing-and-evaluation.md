@@ -24,7 +24,7 @@ The admin implements the same first-8-bytes / big-endian-uint64 reading of the S
 
 ### How buckets are used
 
-- **Test variant:** the bucket is mapped onto the test's group percentage allocations (which sum to 100); the variant returns the value for the assigned group.
+- **Test variant:** the bucket is mapped onto the test's group percentage allocations (integers summing to 100 or less); the variant returns the value for the assigned group. A user whose bucket falls past the last group (when the allocations sum to under 100), or who is in a group that has no value in the variant, is not in the test for that flag. Evaluation continues to the next variant, then the default.
 - **Rollout variant:** if the bucket falls within the rollout's percentage, the variant's value is returned; otherwise the variant does not match and evaluation continues.
 
 ### Salt immutability
@@ -41,7 +41,7 @@ If a local override has been set (via the debug UI or the SDK's override API), t
 
 ### 2. Variants (first match wins)
 
-The variants array for the current environment is sorted ascending by `order`. The SDK evaluates each variant in sequence and returns the first one that matches. Evaluation short-circuits: once a match is found, remaining variants are not evaluated.
+The variants array for the current environment is sorted ascending by `order`. The SDK evaluates each variant in sequence and returns the first one that matches. A variant that cannot be decoded (unknown type, mistyped value, missing test or rollout) never matches, and one bad entry never rejects the whole config; see the [decoding rules](../reference/config-artifact.md#decoding-rules-v1-contract). Evaluation short-circuits: once a match is found, remaining variants are not evaluated.
 
 ### 3. Environment default (lowest priority)
 

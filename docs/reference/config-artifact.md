@@ -51,8 +51,8 @@ Each flag has a `type`, an optional `description`, an optional `deprecated` mark
 
 Supported types: `bool`, `string`, `int`, `double`, `date`, `json`.
 
-- `date` values are ISO 8601 date/time strings (for example `2026-07-02T00:00:00Z`).
-- `json` values are JSON documents encoded as UTF-8 strings (not embedded objects); the SDK exposes the decoded bytes as `Data`.
+- `date` values are ISO 8601 UTC instants with at most millisecond precision (for example `2026-07-02T00:00:00Z` or `2026-07-02T10:00:04.796Z`). See [Decoding rules](#decoding-rules-v1-contract).
+- `json` values are strings holding JSON text, never embedded objects or arrays. Swift exposes the UTF-8 bytes as `Data`; Android exposes them as `ByteArray`.
 - `deprecated` (boolean, optional): present and `true` when the flag is archived. The flag is still served so existing clients keep resolving it, but SDK codegen marks the generated accessor deprecated and the runtime fires `didReadDeprecatedFlag(flagKey:)` on read. Omitted (treated as `false`) for active flags.
 
 ```json
@@ -226,7 +226,7 @@ A/B experiments with deterministic user bucketing.
 | `type` | yes | Always `"test"`. |
 | `salt` | yes | Unique, immutable random string. Changing it remaps all users. |
 | `conditions` | yes | Entry conditions; only users matching all conditions participate (`[]` when none). |
-| `groups` | no | Array of `{ name, percentage }`. Omitted when the test has no groups. Percentages should sum to ≤ 100. The SDK buckets users into a group by name. |
+| `groups` | no | Array of `{ name, percentage }`. Omitted when the test has no groups. Names must be unique and percentages integers summing to 100 or less; a test that breaks this is dropped by the SDK. Users whose bucket is past the last group are in no group. |
 
 `groups` is an ordered array; the SDK walks it in array order, accumulating percentages, and assigns the device to the first group whose cumulative percentage covers its bucket.
 
@@ -286,11 +286,45 @@ SDK behaviour when resolving a flag:
 2. Sort `variants` by `order` ascending.
 3. For each variant:
     - `conditional`: evaluate all `conditions`; if all pass, return `value`.
-    - `test`: bucket the user via the bucketing algorithm; map the bucket to a group using cumulative percentages; return `values[group]`.
+    - `test`: check the test's conditions, bucket the user, and map the bucket to a group using cumulative percentages. If the user lands in a group and the variant has a value for it, return that value. A user outside every group (the groups sum to under 100), or in a group with no value, falls through to the next variant.
     - `rollout`: bucket the user; if `bucket <= percentage`, return `value`.
 4. If no variant matched, return the environment `default`.
 
+Values are decoded by the flag's declared type and bad entries are skipped, never fatal; see [Decoding rules](#decoding-rules-v1-contract).
+
 Developer overrides set through the SDK's override store take precedence over everything above; they never appear in the artifact.
+
+## Decoding rules (v1 contract)
+
+SDKs decode `config.json` by these rules. The admin's `src/lib/artifact-decoder.ts` is the reference implementation, the conformance bundle's `decoding` set pins them, and publish refuses any artifact that would not decode losslessly. Both the Swift and Android SDKs implement the contract.
+
+**One bad entry never rejects the artifact.**
+
+| What SDKs find | What they do |
+| --- | --- |
+| A flag with an unknown `type`, a missing environment, a `default` that doesn't match the type, or `variants` that isn't an array | Skip that flag. Its accessor returns the call-site default. |
+| A variant with an unknown `type`, a missing or mistyped value, or a missing test/rollout reference | Keep a placeholder that never matches and counts as one fingerprint path |
+| A variant without an integer `order` | Drop it |
+| A condition with an unknown `type` or `operator`, or `values` that aren't all strings | The condition never matches, so whatever it guards never matches |
+| A malformed test (bad salt, or groups that aren't uniquely named integer percentages summing to 100 or less) or rollout (percentage not an integer from 0 to 100) | Drop it. Variants that reference it never match. |
+| Unknown keys anywhere | Ignore them |
+
+Only the header is strict: invalid JSON, a `schema_version` other than `1`, a missing `config_version` or `app_identifier`, a `published_at` that isn't an ISO 8601 UTC instant, or a `flags`/`tests`/`rollouts` container that isn't an object rejects the artifact, and the SDK keeps its cached or bundled config. Breaking changes bump `schema_version`.
+
+**Values decode by the flag's declared type, never by their JSON shape.**
+
+| Type | Wire value |
+| --- | --- |
+| `bool` | JSON boolean |
+| `int` | JSON number with no fractional part (`2.0` is the int `2`) |
+| `double` | Any finite JSON number |
+| `string` | Any JSON string, verbatim (`"[Beta] Hi"` and `"2026-01-01T00:00:00Z"` stay strings) |
+| `date` | String holding an ISO 8601 UTC instant on a real calendar date in years 0001 to 9999, with 0 to 3 fraction digits (`2026-07-02T10:00:04Z`, `2026-07-02T10:00:04.796Z`). Date-only strings, offsets, `24:00`, leap seconds and finer precision are invalid. |
+| `json` | String holding JSON text, verbatim (`"42"` is valid). Never a raw object or array. |
+
+**A/B remainder.** A test variant serves a value only when the test's conditions pass, the user buckets into a group, and that group has a value in the variant. Otherwise (including users in the remainder when group percentages sum to under 100) evaluation moves on to the next variant and then the default. The config fingerprint records the same path.
+
+Fingerprint parity holds only when the SDK knows every type in the artifact: an SDK older than the artifact counts an unrecognized variant as one path, and skipped flags are left out of its fingerprint.
 
 ## Complete example
 
