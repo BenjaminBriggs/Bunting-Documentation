@@ -119,7 +119,7 @@ The fetch-config plugin needs the bootstrap plist. Ensure it is in one of these 
 
 ### "BuntingConfig.json not found" or invalid config
 
-Your build still succeeds, because the codegen plugin never fails the build. When the seed config is missing or invalid it generates a minimal fallback file (empty `BuntingPaths`, no flag-specific accessors), and the build log shows:
+Your build still succeeds, because a missing or unusable seed never fails the build. When the seed config is missing or invalid it generates a minimal fallback file (empty `BuntingPaths`, no flag-specific accessors), and the build log shows:
 
 ```text
 ⚠️  Generated fallback accessors (no config available)
@@ -131,6 +131,10 @@ To enable strongly-typed accessors:
 - **Create manually:** download the config from your Bunting admin and save it as `BuntingConfig.json` in the project root or app target directory.
 
 While in fallback mode, use string-based flag access (for example `Bunting.shared.bool("my/flag", default: false)`) and avoid the `@BuntingFlag` property wrapper, since non-existent typed paths cause compile errors.
+
+### A flag has no typed accessor, or the build fails on a name clash
+
+A flag the SDK would skip (unknown type, or a development default that is missing or doesn't match the declared type) gets no accessor and a build `warning:` naming it. Two keys that map to the same Swift identifier (for example `promo/end_date` and `promo/end/date`) fail the build with an `error:` naming both keys; rename one flag. Android codegen behaves the same way (warning for skipped flags, build failure for two keys mapping to the same accessor).
 
 ### Generated code not updating
 
@@ -149,11 +153,11 @@ The underlying `bunting-cli` exit codes: `1` usage/plist/file-system error, `2` 
 
 ## Android Gradle task failures
 
-The `com.bunting.codegen` plugin registers a `fetchBuntingConfig` task (the equivalent of the Swift fetch-config plugin). It reads the module's bootstrap (`assets/bunting_config.json`), downloads `config.json` from the endpoint, verifies the detached RS256 JWS offline, and only then overwrites the seed (`assets/BuntingConfig.json`).
+The `io.github.benjaminbriggs.bunting.codegen` plugin registers a `fetchBuntingConfig` task (the equivalent of the Swift fetch-config plugin). It reads the module's bootstrap (`assets/bunting_config.json`), downloads `config.json` from the endpoint, verifies the detached RS256 JWS offline, and only then overwrites the seed (`assets/BuntingConfig.json`).
 
 - **On any fetch or verification failure the task fails without touching the existing seed**, so your last verified seed stays intact. Check that the bootstrap document exists in `assets/`, that the endpoint is reachable, and that its public keys match the admin's signing keys (the same causes as [SDK signature verification failures](#sdk-signature-verification-failures) apply).
 - Run the task from Android Studio's **Gradle tool window → (module) → Tasks → bunting → fetchBuntingConfig**, or `./gradlew :app:fetchBuntingConfig`.
-- Like the Swift plugin, codegen itself never fails the build: a missing or invalid seed generates a fallback file and string-based access keeps working. See [Android codegen](../developers/android/codegen.md).
+- Like the Swift plugin, codegen never fails the build over seed content: a missing or invalid seed generates a fallback file and string-based access keeps working. The one exception is two flags whose keys map to the same accessor. See [Android codegen](../developers/android/codegen.md).
 - When working on the SDK itself, open the repository root (`bunting-sdk-android/`) in Android Studio, not `example/`: the example is a module of the multi-module build and has no Gradle build of its own.
 
 Still stuck? Open a GitHub discussion or file an issue on the relevant repo ([Bunting-Admin](https://github.com/BenjaminBriggs/Bunting-Admin), [Bunting-Swift](https://github.com/BenjaminBriggs/Bunting-Swift), or [Bunting-Android](https://github.com/BenjaminBriggs/Bunting-Android)) with logs and the command you ran.

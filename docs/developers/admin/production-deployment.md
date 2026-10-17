@@ -8,41 +8,44 @@ Bunting Admin only needs to run when someone is authoring or publishing flags; i
 
 ## Container image
 
-The `Dockerfile` produces a minimal, non-root production image via a multi-stage build:
+Releases publish a minimal non-root image for `linux/amd64` and `linux/arm64`:
 
-```bash
-docker build --target runner -t bunting-admin:latest .
+```text
+ghcr.io/benjaminbriggs/bunting-admin:1.2.3   # exact release (pin this)
+ghcr.io/benjaminbriggs/bunting-admin:1.2     # latest patch of 1.2
+ghcr.io/benjaminbriggs/bunting-admin:1       # latest 1.x
 ```
+
+There is no `latest` tag. To build the same image from a checkout: `docker build --target runner -t bunting-admin:local .`
 
 The image listens on `$PORT` (defaulting to `3000`). At startup it expects all required env vars to be present; it does not fall back to defaults for secrets. Its entrypoint runs `prisma migrate deploy` before starting the server, so the schema is applied automatically on boot (see [Single-instance assumptions](#single-instance-assumptions) below).
 
 ## Docker Compose (production)
 
-The checked-in `docker-compose.yml` is a **development compose** file: it includes MinIO, pgAdmin, a Dex OIDC container, and bind-mounts source code. Do not use it in production.
+The checked-in `docker-compose.yml` in the admin repository is a **development compose** file: it includes MinIO, pgAdmin, a Dex OIDC container, and bind-mounts source code. Do not use it in production.
 
-For production, write a minimal compose file that references your managed services:
+For production, use the deploy bundle. Each release attaches it as `bunting-admin-deploy-<version>.tar.gz`, with `BUNTING_VERSION` already pinned. It runs the published image with Postgres, Caddy for automatic HTTPS, and database backups copied off the host, on any machine with Docker Compose v2.24 or later. Keep your copy in your own (private) deployment repository, and upgrade by changing `BUNTING_VERSION` when you choose to.
 
-```yaml
-services:
-  app:
-    image: bunting-admin:latest
-    restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      DATABASE_URL: '${DATABASE_URL}'
-      S3_BUCKET: '${S3_BUCKET}'
-      S3_REGION: '${S3_REGION}'
-      CDN_BASE_URL: '${CDN_BASE_URL}'
-      SIGNING_KEY_KMS_KEY_ID: '${SIGNING_KEY_KMS_KEY_ID}' # or SIGNING_KEY_SECRET
-      AUTH_MODE: '${AUTH_MODE}'
-      OIDC_ISSUER: '${OIDC_ISSUER}'
-      OIDC_CLIENT_ID: '${OIDC_CLIENT_ID}'
-      OIDC_CLIENT_SECRET: '${OIDC_CLIENT_SECRET}'
-      NEXTAUTH_URL: '${NEXTAUTH_URL}'
-      NEXTAUTH_SECRET: '${NEXTAUTH_SECRET}'
-    ports:
-      - '3000:3000'
-```
+| Service | Image | Job |
+|---|---|---|
+| `app` | `ghcr.io/benjaminbriggs/bunting-admin:<version>` | The admin. Applies database migrations on start. |
+| `caddy` | `caddy:2` | HTTPS on ports 80 and 443, with automatic certificates. |
+| `postgres` | `postgres:17-alpine` | Flags, publish history, and the encrypted signing keys. |
+| `backup` | `postgres:17-alpine` | `pg_dump` every 24 hours into a local volume, keeping 14 days. |
+| `backup-offsite` | `rclone/rclone:1` | Copies those dumps to an S3-compatible bucket every hour. |
+
+First deploy:
+
+1. Point a DNS record for the admin's domain at the host. Caddy needs ports 80 and 443 reachable to get a certificate.
+2. `cp .env.example .env` and fill in every value marked REQUIRED.
+3. Store `SIGNING_KEY_SECRET` in your password manager. Backups hold the signing keys encrypted with this secret, so without it a restored database can no longer sign configs. Keep the backup bucket private: the dumps themselves are not encrypted.
+4. `docker compose up -d`
+5. Open `https://<your domain>` and sign in. The first account to sign in becomes the admin, so do this before sharing the URL.
+
+To upgrade, read the release notes for every version between yours and the new one, take a backup (`docker compose exec backup sh -c 'pg_dump --format=custom --file=/backups/bunting-pre-upgrade.dump'`), set `BUNTING_VERSION` to the new version, then `docker compose pull app && docker compose up -d`. Migrations only go forward; to roll back, restore the pre-upgrade dump and set `BUNTING_VERSION` back. To use an external Postgres, set `DATABASE_URL`, delete the `postgres` and `backup` services, and rely on your provider's point-in-time recovery. The bundle's own README covers restoring a backup step by step.
+
+!!! warning "AUTH_TRUST_HOST is required behind a proxy"
+    The bundle's `compose.yaml` sets `AUTH_TRUST_HOST=true` because Caddy forwards the original host. Any other reverse proxy needs the same setting, or `AUTH_URL`. Without either, the app **refuses to boot in production**, because Auth.js would otherwise reject every sign-in with `UntrustedHost`.
 
 The container applies migrations itself on startup (`prisma migrate deploy` via its entrypoint), so no separate migration step is needed for a single instance. If you run **multiple replicas**, disable that by overriding the entrypoint/command to `node server.js` and run migrations as a one-off release step instead, so concurrent boots don't race:
 
@@ -193,7 +196,7 @@ server {
 }
 ```
 
-Set `NEXTAUTH_URL` to your public HTTPS URL including the scheme:
+Set `AUTH_TRUST_HOST=true` (or `AUTH_URL`) so the app trusts the forwarded host; the app refuses to boot in production without one of them. Also set `NEXTAUTH_URL` to your public HTTPS URL including the scheme:
 
 ```bash
 NEXTAUTH_URL=https://admin.example.com
@@ -257,7 +260,7 @@ Bunting Admin does not implement:
 | --- | --- |
 | Rate limiting | Apply at the reverse proxy or API gateway layer |
 | Audit-log retention | The `audit_logs` (publish ledger), `activity_logs` (entity change trail), and `publications` tables grow unbounded; set a retention policy or scheduled pruning |
-| Database backups | Use your Postgres provider's snapshot / PITR capability |
+| Database backups | Use your Postgres provider's snapshot / PITR capability, or the bundled backups in the deploy bundle |
 | Network isolation (proxy mode) | Ensure the app cannot be reached except through the proxy |
 | Secret rotation | Rotate `NEXTAUTH_SECRET` and `SIGNING_KEY_SECRET` on a schedule; re-encrypt signing keys after rotating `SIGNING_KEY_SECRET` (see [Signing keys & security operations](key-management.md)) |
 | TLS | Terminate at the reverse proxy; never expose port 3000 directly |
@@ -273,6 +276,7 @@ Bunting Admin does not implement:
 - [ ] `SIGNING_KEY_KMS_KEY_ID` (preferred) or `SIGNING_KEY_SECRET` is set; app refuses to sign without one
 - [ ] `NEXTAUTH_SECRET` is a high-entropy random value (`openssl rand -hex 32`)
 - [ ] `NEXTAUTH_URL` is the public HTTPS URL of the admin
+- [ ] `AUTH_TRUST_HOST=true` (or `AUTH_URL`) is set when running behind a reverse proxy; the app refuses to boot in production without one
 - [ ] At least one auth provider is configured for `AUTH_MODE=oidc`
 - [ ] OAuth redirect URI registered with your IdP: `<NEXTAUTH_URL>/api/auth/callback/<provider>`
 - [ ] TLS terminated at reverse proxy; app not exposed on port 3000 directly

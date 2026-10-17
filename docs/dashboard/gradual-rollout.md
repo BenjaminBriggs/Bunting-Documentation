@@ -53,18 +53,20 @@ For low-risk changes such as small interface tweaks, you can move much faster: 1
 
 For high-risk features or changes to critical infrastructure, stretch the schedule out: start at 1%, then 5% after the first week, and step through 10%, 25%, 50%, and 75% week by week before reaching 100% around week six.
 
-## Rolling back vs completing
+## Abandoning vs completing
 
-A rollout ends in one of two ways, using the lifecycle controls on the **Rollouts** screen:
+A rollout ends in one of two ways, using the controls on the rollout's edit screen. Both ask you to confirm first, and both take effect for real users on your next [publish](publishing.md):
 
-- **Cancel (0%)**: the emergency exit. Everyone returns to the flag's normal value, and the rollout is archived. Use this the moment a problem appears; combined with a publish, it withdraws the feature without an app update. If you prefer a softer landing, you can also step the slider back down gradually before cancelling.
-- **Complete (100%)**: the happy ending. Everyone has the feature, and the rollout is archived. Once you are confident the feature is stable at 100%, make it permanent: set the flag's **default value** to the new behaviour on the Flags screen, detach the rollout, and publish.
+- **Abandon**: the emergency exit. Nothing is kept: users go back to what each flag serves without the rollout, usually its default value, and the rollout is archived at 0%. Use this the moment a problem appears; combined with a publish, it withdraws the feature without an app update. If you prefer a softer landing, you can also step the slider back down gradually before abandoning.
+- **Complete**: the happy ending. Bunting bakes the rollout's value into every attached flag and archives the rollout at 100%. Without entry conditions, the value becomes the flag's default in each environment where the rollout sets one. With entry conditions, the rollout is replaced by a conditional variant with the same conditions, in the same position. You do not need to set the default or detach the rollout by hand.
+
+Complete refuses (and changes nothing) when baking the value would give users a different result than the rollout at 100%, for example when another active test or rollout on the same flag and environment would start receiving users. The error lists the flags and environments that blocked it.
 
 Archived rollouts are frozen: they stay visible in your history but are excluded from future publishes.
 
 ## Best practices
 
-- **Decide your rollback triggers before you start.** Agree in advance what would make you cancel (a rise in crashes, errors, or a drop in a key metric) so the decision is easy under pressure.
+- **Decide your rollback triggers before you start.** Agree in advance what would make you abandon (a rise in crashes, errors, or a drop in a key metric) so the decision is easy under pressure.
 - **Document the plan.** Use the flag or rollout description to record the intended schedule and who owns it.
 - **Try both states in development first.** Every flag has separate values per [environment](environments.md), so you can verify the feature both on and off in development builds before production users are involved.
 - **Don't rush the early stages.** Small percentages exist to catch problems while they affect few people; wait for enough usage at each stage before moving on.

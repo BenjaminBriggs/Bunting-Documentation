@@ -14,7 +14,7 @@ Integrate Bunting into apps for iOS, macOS, watchOS, tvOS, and visionOS.
 
 ## Android SDK
 
-Integrate Bunting into Android apps (minSdk 26).
+Integrate Bunting into Android apps (minSdk 26) from Maven Central (`io.github.benjaminbriggs`).
 
 - [Installation & Configuration](android/installation.md)
 - [Reading Flags](android/reading-flags.md)

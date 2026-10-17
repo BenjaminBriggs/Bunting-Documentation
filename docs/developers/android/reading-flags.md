@@ -10,7 +10,7 @@ Accessors take the flag key and a default:
 Bunting.bool("store/use_new_paywall_design", default = false)
 ```
 
-Keys are the normalized `namespace/snake_case` identifiers from the dashboard. The supplied default is returned when the flag cannot be resolved. Flag types are bool, string, int, double, date (ISO 8601), and json; see [flags and variants](../../concepts/flags-and-variants.md).
+Keys are the normalized `namespace/snake_case` identifiers from the dashboard. The supplied default is returned when the flag cannot be resolved. Flag types are bool, string, int, double, date (ISO 8601 UTC instant), and json (a string holding JSON text). Values decode by the declared type, not by JSON shape; see the [decoding rules](../../reference/config-artifact.md#decoding-rules-v1-contract) and [flags and variants](../../concepts/flags-and-variants.md).
 
 !!! warning "TODO"
     The README only shows the `bool` accessor; the accessor signatures for the other flag types are not documented there; see the [source repository](https://github.com/BenjaminBriggs/Bunting-Android) for the full API surface.

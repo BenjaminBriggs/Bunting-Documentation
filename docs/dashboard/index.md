@@ -20,13 +20,13 @@ Start here: [Create a Feature Flag](create-a-flag.md) and [Turn a Feature On or 
 
 ### A/B Tests
 
-An **A/B test** splits your users into named groups so you can compare how each group behaves; for example, half see the current design ("control") and half see a new one. Group sizes are fixed when the test is created and cannot be changed afterwards. Tests move through a lifecycle: you create them, run them, then complete or cancel them once you have your answer.
+An **A/B test** splits your users into named groups so you can compare how each group behaves; for example, half see the current design ("control") and half see a new one. Tests move through a lifecycle: you create them, run them, then **complete** them (keep the winning group's values) or **abandon** them (discard the test) once you have your answer. A test's key cannot change after it is created.
 
 See [Run an A/B Test](ab-test.md).
 
 ### Rollouts
 
-A **rollout** gradually exposes a feature to a growing percentage of users: say 5%, then 25%, then everyone. Unlike a test, there are no named groups to compare; each user is simply in or out. You can adjust the percentage at any time with a slider.
+A **rollout** gradually exposes a feature to a growing percentage of users: say 5%, then 25%, then everyone. Unlike a test, there are no named groups to compare; each user is simply in or out. You can adjust the percentage at any time with a slider, and finish a rollout by completing it (keep the value for everyone) or abandoning it (take the feature back).
 
 See [Run a Gradual Rollout](gradual-rollout.md).
 
@@ -36,7 +36,7 @@ The Releases screen is your publish history. Every publish is recorded permanent
 
 ### Settings
 
-Per-app configuration lives under Settings: the app's name, how often installed apps check for updates, and the integration file your developers need to connect the app to Bunting. New apps are created under **Settings → Applications**.
+Per-app configuration lives under Settings: the app's name, how often installed apps check for updates, and the integration file your developers need to connect the app to Bunting. New apps are created under **Settings → Applications**. An app's identifier cannot be changed after it is created. Editing or deleting an app is limited to admins, and deleting one requires typing its identifier and confirming that its signing keys will be deleted too.
 
 ## Working with more than one app
 
@@ -49,7 +49,7 @@ The dashboard home page shows an overview across all your apps: how many flags a
 Every dashboard user has one of two roles:
 
 - **ADMIN**: full access, including managing team members.
-- **DEVELOPER**: day-to-day access for working with flags, tests, and rollouts.
+- **DEVELOPER**: day-to-day access for working with flags, tests, and rollouts. Developers can create apps, but cannot publish, edit or delete apps, or manage signing keys.
 
 The very first person to sign in to a fresh Bunting installation is automatically made an ADMIN. Admins grant access to others on the User Management screen, either by individual email address or by allowing a whole email domain (everyone at your company, for example). Removing a user who has already signed in isn't possible yet; only pending invitations can be removed.
 

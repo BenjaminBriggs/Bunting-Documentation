@@ -11,7 +11,7 @@ Go to **Feature Flags** in the sidebar, then choose to create a new flag. Make s
 You give the flag a **display name**: a human-friendly title like "Store: New Paywall". Bunting automatically derives a **key** from it: a short, machine-readable identifier written in lowercase with underscores, such as `store/new_paywall`. The part before the slash is a **namespace**: a grouping prefix that keeps related flags together (everything to do with the store, for example). You can create a namespace by typing a `/` in the name.
 
 !!! warning
-    The key is what your developers write into the app's code. Once the app is using it, the key can't be changed without updating that code, so pick a name you're happy to keep. The display name, by contrast, can be edited freely later.
+    The key and the type are fixed at creation and cannot be edited afterward. Apps ship generated, strongly typed code for both, so changing either would break apps already in the field. Pick a key and type you're happy to keep. The display name, by contrast, can be edited freely later.
 
 ## Step 3: pick a type
 
@@ -23,7 +23,7 @@ The type determines what kind of value the flag holds. There are six:
 | string | A piece of text | The headline shown on a promo banner |
 | int | A whole number | How many free articles a visitor gets |
 | double | A number with a decimal point | A discount multiplier like 0.85 |
-| date | A calendar date and time (ISO 8601) | When a seasonal sale starts |
+| date | A calendar date and time (ISO 8601, UTC) | When a seasonal sale starts |
 | json | Structured data for developers | A description of how a screen is laid out |
 
 For simple on/off features, bool is almost always what you want. The json type is the escape hatch for anything more complex; your developers will tell you if they need it.

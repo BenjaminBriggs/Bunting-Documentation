@@ -19,7 +19,7 @@ let maxUploads = Bunting.shared.int("features/max_upload_size", default: 25)
 // Double
 let discount = Bunting.shared.double("pricing/intro_discount", default: 0.10)
 
-// Date (ISO 8601 in the artifact)
+// Date (ISO 8601 UTC instant in the artifact)
 let deadline = Bunting.shared.date("campaign/end_date", default: .distantFuture)
 
 // JSON (returned as Data; decode with JSONDecoder)

@@ -13,6 +13,12 @@ This page gets a working admin running in minutes. For hardening, Docker, revers
 | S3-compatible object storage | Receives published `config.json` and `config.json.sig` artifacts |
 | CDN in front of S3 | Serves the artifacts to your apps in production |
 
+## Self-host with Docker
+
+Each release publishes the image `ghcr.io/benjaminbriggs/bunting-admin:<version>` and attaches a deploy bundle, `bunting-admin-deploy-<version>.tar.gz`, with the version already pinned. The bundle runs the admin with Postgres, Caddy (automatic HTTPS), and off-host database backups on any machine with Docker Compose v2.24 or later. Fill in `.env` from `.env.example`, run `docker compose up -d`, and sign in; the first account becomes the admin. Keep the bundle in your own deployment repository and upgrade by changing `BUNTING_VERSION`. See [Production deployment](../developers/admin/production-deployment.md#docker-compose-production) for the walkthrough.
+
+Behind any reverse proxy, `AUTH_TRUST_HOST=true` (or `AUTH_URL`) is required; the app refuses to boot in production without one. The bundle sets it for you.
+
 ## One-click deploy to Render
 
 The fastest path is the Render blueprint in the [Bunting-Admin repository](https://github.com/BenjaminBriggs/Bunting-Admin). The `render.yaml` blueprint provisions a PostgreSQL database and deploys the container image (the `Dockerfile`, not a buildpack). The container's entrypoint runs `prisma migrate deploy` on every boot, so the database schema is created and kept in sync automatically, with no separate migration step.
@@ -24,6 +30,7 @@ There is no in-app setup wizard; authentication and storage are configured entir
 - **Auth**: `OIDC_*` variables, or `AUTH_MODE=proxy`
 - **Storage**: `S3_BUCKET`, `S3_REGION`, `CDN_BASE_URL`
 - **`NEXTAUTH_URL`**: your deployed admin URL
+- **`AUTH_TRUST_HOST=true`** (or `AUTH_URL`): required behind a proxy or platform router
 
 The app refuses to boot in production until these are set. The full list lives in `.env.example` in the repo.
 

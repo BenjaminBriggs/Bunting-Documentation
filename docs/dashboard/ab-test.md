@@ -13,7 +13,7 @@ Tests are created and managed on the **Tests** screen in the dashboard sidebar. 
 - **Entry conditions** (optional): rules that decide who is eligible for the test at all, such as only users on a particular platform, app version, region, or language. Users who do not meet the conditions are left out of the test entirely and see the flag's normal value.
 
 !!! warning
-    The traffic percentages are fixed when the test is created and cannot be edited afterward. Changing the split mid-test would move users between groups and invalidate your results, so decide your split before you create the test. Entry conditions and group descriptions can still be edited later.
+    You can edit the traffic split after the test is created (on the test's edit screen), but changing it mid-test moves users between groups and muddies your results. Decide your split before you create the test, and treat later edits as a reset of the experiment. The test's key cannot be changed after creation, because flags reference the test by key.
 
 ## Attach the test to a flag
 
@@ -37,22 +37,23 @@ This matters for trustworthy results: if users flickered between experiences, yo
 
 ## Test lifecycle
 
-A test is either active, paused, or archived. To finish a test, use the lifecycle controls on the Tests screen:
+A test is either active or finished. There are two ways to finish one, both from the test's edit screen, and both ask you to confirm first:
 
-- **Complete (100%)**: use this when the test is done and you are keeping the change.
-- **Cancel (0%)**: use this to stop the test and return everyone to the normal experience.
+- **Complete**: you are keeping the outcome. You pick the **winning group**, and Bunting bakes that group's values into every attached flag. Without entry conditions, the winner's value becomes the flag's default in each environment where the group sets one. With entry conditions, the test is replaced by a conditional variant with the same conditions, in the same position. A test needs a winner to be completed.
+- **Abandon**: you are discarding the test. Nothing is baked, and its users go back to what each flag serves without the test, usually the flag's default value.
 
-Either action archives the test. Archived tests are frozen: they remain visible in your history, but they are excluded from future publishes.
+Either action archives the test, and a finished test cannot be restarted. Archived tests stay visible in your history but are excluded from future publishes. Like any other edit, completing or abandoning only takes effect for real users on your next [publish](publishing.md).
+
+!!! note
+    Complete refuses (and changes nothing) when baking the winner would give users a different result than the test does today, for example when another active test or rollout on the same flag and environment would start receiving users. The error lists the flags and environments that blocked it.
 
 ### Declaring a winner
 
-When one variant has won, make it the flag's everyday value rather than leaving the test running forever:
-
-1. Set the flag's **default value** to the winning value on the Flags screen.
-2. Detach the test from the flag and complete it.
-3. [Publish](publishing.md) the change.
+When one variant has won, choose **Complete**, pick the winning group, confirm, and [publish](publishing.md). You do not need to set the flag's default or detach the test by hand.
 
 If you want extra caution, you can hand the winning value to a [gradual rollout](gradual-rollout.md) instead of switching everyone over at once.
+
+A user who falls outside every group (when the group percentages add up to less than 100), or who is in a group that has no value for a flag, is not in the test for that flag. They get the flag's next variant or its default.
 
 ## Best practices
 

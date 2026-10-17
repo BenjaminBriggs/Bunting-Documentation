@@ -6,12 +6,40 @@ Get a working feature flag in an Android app. This assumes a deployed admin with
 
 ## 1. Add the SDK
 
-The SDK lives at [BenjaminBriggs/Bunting-Android](https://github.com/BenjaminBriggs/Bunting-Android) as a multi-module Gradle build. Your app depends on `:bunting-android` (which brings in the pure-JVM `:bunting` core and `:bunting-verify`); `:bunting-debug` adds optional Compose debug screens.
+The libraries are on Maven Central under the group `io.github.benjaminbriggs`, and the codegen plugin is on the Gradle Plugin Portal. The source is at [BenjaminBriggs/Bunting-Android](https://github.com/BenjaminBriggs/Bunting-Android). Your app depends on `bunting-android` (which brings in the pure-JVM `bunting` core and `bunting-verify`); `bunting-debug` adds optional Compose debug screens.
 
-The modules are **not published to Maven Central or any other repository**, so there are no dependency coordinates to copy. Consume the SDK from source instead: clone the repository and include the modules in your build (for example via a Gradle composite build with `includeBuild`, or by adding the modules to your `settings.gradle`), then depend on `:bunting-android` from your app module. If you open the SDK repo itself, open the repo root in Android Studio; the bundled `example/` app is a module of that build, not a standalone project.
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+```
 
-!!! warning "TODO"
-    Published Maven coordinates are not yet available; this section will be updated with `implementation(...)` snippets once the artifacts are published.
+```kotlin
+// app/build.gradle.kts
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("io.github.benjaminbriggs.bunting.codegen") version "1.0.0"   // optional: typed accessors
+}
+
+dependencies {
+    implementation("io.github.benjaminbriggs:bunting-android:1.0.0")   // brings in bunting and bunting-verify
+    implementation("io.github.benjaminbriggs:bunting-debug:1.0.0")     // optional: Compose Info/Debug screens
+}
+```
+
+The Kotlin packages stay `com.bunting.*`.
 
 ## 2. Add the bootstrap to assets
 
@@ -56,12 +84,12 @@ Bunting.instance.refresh()
 
 ## 5. Two things worth knowing about
 
-- **Codegen**: the `com.bunting.codegen` Gradle plugin generates typed accessors from your seed config (`store/use_new_paywall_design` becomes `Bunting.store.useNewPaywallDesign`) and registers a `fetchBuntingConfig` task to refresh the seed; see [codegen](../developers/android/codegen.md).
+- **Codegen**: the `io.github.benjaminbriggs.bunting.codegen` Gradle plugin generates typed accessors from your seed config (`store/use_new_paywall_design` becomes `Bunting.store.useNewPaywallDesign`) and registers a `fetchBuntingConfig` task to refresh the seed; see [codegen](../developers/android/codegen.md).
 - **Debug UI**: `BuntingInfoScreen()` (read-only inspector) and `BuntingDebugScreen()` (override editing, environment switch) from `:bunting-debug`; see [debugging](../developers/android/debugging.md).
 
 ## Next steps
 
-- [Installation](../developers/android/installation.md): modules, source-based consumption, and assets bootstrap in detail
+- [Installation](../developers/android/installation.md): modules, coordinates, and assets bootstrap in detail
 - [Reading flags](../developers/android/reading-flags.md): all flag types, `StateFlow`, threading
 - [Codegen](../developers/android/codegen.md): the Gradle plugin and `fetchBuntingConfig`
 - [Debugging](../developers/android/debugging.md): Compose debug screens and overrides
