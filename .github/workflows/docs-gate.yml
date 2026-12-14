@@ -1,0 +1,131 @@
+name: Docs gate
+
+# Reusable workflow, called from each code repository's pull requests:
+#
+#   jobs:
+#     docs:
+#       uses: BenjaminBriggs/Bunting-Documentation/.github/workflows/docs-gate.yml@main
+#       with:
+#         component: admin            # admin, swift or android
+#         watched-paths: |            # user-facing paths (globs; ** = any depth)
+#           src/**
+#         ignored-paths: |            # exceptions inside them
+#           **/*.test.ts
+#
+# 1. A change to a watched path needs a companion docs pull request linked in
+#    the description (open or merged, and linking back), a ticked "No docs
+#    needed" with a reason, or the no-docs-needed label.
+# 2. The docs' facts about this repository (from the first linked docs pull
+#    request that passes step 1, unless it has merged; otherwise the docs'
+#    main) must match the code
+#    in this pull request. Problems that already fail on the base branch are
+#    reported but don't fail the check, so a pull request only fails for
+#    problems it introduces.
+#
+# The checking scripts always come from the docs repository's main, never from
+# the linked docs pull request, so a pull request can't change the rules it is
+# checked by.
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: admin, swift or android
+        required: true
+        type: string
+      watched-paths:
+        description: Newline-separated globs of user-facing paths
+        required: true
+        type: string
+      ignored-paths:
+        description: Newline-separated globs excluded from watched-paths
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  docs-gate:
+    name: Docs gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate inputs
+        env:
+          COMPONENT: ${{ inputs.component }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          case "$COMPONENT" in admin|swift|android) ;; *) echo "::error::component must be admin, swift or android"; exit 1 ;; esac
+          # The gate reads the pull request and its merge commit; under any
+          # other event (pull_request_target included) it can't check anything.
+          if [ "$EVENT" != pull_request ]; then echo "::error::call this workflow from a pull_request event, not $EVENT"; exit 1; fi
+
+      - name: Check out this repository
+        uses: actions/checkout@v4
+        with:
+          path: code
+          fetch-depth: 0
+
+      - name: Check out the checking scripts (docs main)
+        uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Documentation
+          ref: main
+          path: docs-tools
+          sparse-checkout: scripts
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Runs before the docs checkout, so a link to a docs pull request that
+      # doesn't exist fails with the gate's message rather than a checkout
+      # error. Also outputs docs_ref: the first linked docs pull request that
+      # passes (links inside HTML comments don't count), or main if there is
+      # none or it has merged.
+      - name: Require docs for user-facing changes
+        id: gate
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          WATCHED_PATHS: ${{ inputs.watched-paths }}
+          IGNORED_PATHS: ${{ inputs.ignored-paths }}
+        run: python docs-tools/scripts/docs_gate.py code
+
+      - name: Check out the docs
+        uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Documentation
+          ref: ${{ steps.gate.outputs.docs_ref || 'main' }}
+          path: docs-repo
+          fetch-depth: 0 # release tags: /latest/ links resolve against the newest release
+
+      # The baseline is the merge commit's first parent: the base branch the
+      # checked-out code was merged into, which can be newer than base.sha.
+      - name: Check the docs' facts against the base branch
+        if: github.event.pull_request.base.sha != ''
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          git -C code worktree add --detach "$GITHUB_WORKSPACE/code-base" "$(git -C code rev-parse HEAD^1)"
+          python docs-tools/scripts/check_facts.py --docs docs-repo --"$COMPONENT" code-base \
+            --scope "$COMPONENT" --json base-facts.json > /dev/null || true
+
+      - name: Check the docs' facts about this repository
+        env:
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          baseline=()
+          if [ -f base-facts.json ]; then baseline=(--baseline base-facts.json); fi
+          status=0
+          python docs-tools/scripts/check_facts.py --docs docs-repo --"$COMPONENT" code \
+            --scope "$COMPONENT" "${baseline[@]}" --summary facts.md || status=$?
+          cat facts.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status

@@ -1,105 +1,73 @@
 # Local Development
 
-Run Bunting Admin locally with Docker-backed services and the standard Next.js toolchain.
+This page shows how to run Bunting Admin on your own machine to try it out: the whole stack starts in Docker, with local stand-ins for storage and sign-in. To change the admin's code (running from source, tests, linting), follow the [contributing guide](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/CONTRIBUTING.md) in the admin repository instead.
 
 ## Prerequisites
 
-- Node.js 22+ (CI runs on 22 and 24; `package.json` requires `>=22`)
-- pnpm 11 (`npm install -g pnpm@11`)
-- Docker Desktop (or a compatible Docker Engine) and Docker Compose
+- Docker with Docker Compose v2.24 or later.
+- Git, to clone the [admin repository](https://github.com/BenjaminBriggs/Bunting-Admin).
+- Free local ports 3000, 5050, 5432, 5556, 9000 and 9001.
 
-## Set up and run
+## Start the development stack
 
-1. Install dependencies:
-
-    ```bash
-    make install
-    ```
-
-2. Start the infrastructure services (PostgreSQL, MinIO, and Dex OIDC) and apply the Prisma schema:
-
-    ```bash
-    make setup
-    docker compose logs -f   # optional health check
-    ```
-
-3. Start the dev server:
-
-    ```bash
-    make dev
-    ```
-
-4. Open http://localhost:3000 and sign in with the local Dex OIDC provider (`admin@bunting.dev` / `password`). The first account to sign in becomes admin automatically.
-
-## Local services
-
-`docker compose` runs three services: PostgreSQL (database), MinIO (S3-compatible object storage for published artifacts), and Dex (a real OIDC identity provider; there is no credentials bypass in local dev).
-
-| Service | URL | Credentials |
-| --- | --- | --- |
-| Bunting Admin | http://localhost:3000 | none |
-| PostgreSQL | `localhost:5432` | `admin` / `admin123` |
-| MinIO console | http://localhost:9001 | `admin` / `admin123` |
-| MinIO API | http://localhost:9000 | none |
-| Dex OIDC | http://auth.localhost:5556/dex | `admin@bunting.dev` / `password` |
-| Prisma Studio | http://localhost:5555 | run `pnpm run db:studio` |
-
-!!! note
-    MinIO serves `config.json` and `config.json.sig` directly without injecting the `x-bunting-signature` header. The SDK's sibling-`.sig` fallback handles this automatically, so you can exercise signature verification locally with no proxy, as long as both objects are reachable from the SDK. See [Security model](../../concepts/security-model.md).
-
-These development credentials live in the Docker containers; production deployments should use a managed database and S3; see [Production deployment](production-deployment.md).
-
-## Inspect the database
-
-Prisma Studio gives a browsable UI over the local database:
+From a clone of the admin repository:
 
 ```bash
-pnpm run db:studio    # http://localhost:5555
+docker compose up -d
 ```
 
-## Make targets
+The first start builds the development image, creates the schema and compiles pages on first visit, so give it a minute. Then open <http://localhost:3000>, choose **Continue with SSO**, and sign in as `admin@bunting.dev` with password `password`. As the first user, you become the admin, and the dashboard takes you to app creation.
+
+The stack runs:
+
+| Service | Address | Credentials |
+|---|---|---|
+| Bunting Admin (Next.js dev server, live-reloads `src/`) | <http://localhost:3000> | Sign in with **Continue with SSO** |
+| Dex, a local OpenID Connect provider | <http://auth.localhost:5556/dex> | `admin@bunting.dev` / `password` |
+| PostgreSQL 17 | `localhost:5432`, database `bunting_admin` | `admin` / `admin123` |
+| MinIO API, standing in for S3 | <http://localhost:9000> | `admin` / `admin123` |
+| MinIO console | <http://localhost:9001> | `admin` / `admin123` |
+| pgAdmin | <http://localhost:5050> | `admin@example.com` / `admin123` |
+
+All of these credentials are public development values. Nothing here is fit for production; see [Production Deployment](production-deployment.md).
+
+Sign-in uses the same OpenID Connect code path as production: there is no password bypass. The browser must resolve `auth.localhost` to your machine, which current browsers do for any `*.localhost` name.
+
+## Published files
+
+MinIO's `bunting-configs` bucket is public, and `CDN_BASE_URL` is `http://localhost:9000/bunting-configs`, so after you create an app called `my-app`, its files are at:
+
+```text
+http://localhost:9000/bunting-configs/my-app/config.json
+http://localhost:9000/bunting-configs/my-app/config.json.sig
+```
+
+MinIO serves both files directly with no `x-bunting-signature` header; the SDK fetches the `.sig` file itself, so signature verification works unchanged. See [CDN and signature delivery](production-deployment.md#cdn-and-signature-delivery).
+
+These URLs use plain HTTP and `localhost`, which only a client on the same machine can reach, and which platform transport-security rules may block. The SDK guides explain how to point an app at a config URL: [Swift](../swift/installation.md), [Android](../android/installation.md).
+
+## Try the production image
+
+To evaluate exactly what a release runs (the production image, Caddy, Postgres and backups), the repository can run the [deploy bundle](production-deployment.md#docker-compose-production) locally, with MinIO and Dex in place of your storage and identity provider. Stop the development stack first, because the ports overlap:
 
 ```bash
-make install          # pnpm install --frozen-lockfile
-make setup            # docker compose up + schema push
-make dev              # Next.js dev server
-make build            # Production build
-make start            # Serve production build
-
-make db-generate      # Regenerate Prisma client
-make db-migrate       # Run database migrations
-make lint             # ESLint
-make format           # Prettier check
-make type-check       # TypeScript compiler check
-make test             # All tests
-make test-unit        # Unit tests only
-make test-integration # Integration tests (requires Postgres)
-make test-e2e         # Playwright e2e tests
-make smoke            # Full-stack core-flow smoke (fresh stack → login → app → flags → publish)
-make clean            # Remove .next, coverage, node_modules
+docker compose down
+docker compose -p bunting-local -f deploy/compose.yaml -f deploy/compose.local.yaml \
+  --env-file deploy/local.env up -d --build
 ```
 
-Direct pnpm / docker equivalents when needed outside Make:
+Sign in at <http://localhost:3000> as `admin@bunting.dev` / `password`.
+
+## Stop and reset
 
 ```bash
-docker compose up -d          # Start services
-docker compose down           # Stop services
-docker compose logs -f        # Tail logs
-pnpm run db:studio            # Launch Prisma Studio UI
+docker compose down      # stop, keeping data
+docker compose down -v   # stop and delete the database, MinIO data and signing keys
 ```
 
-## Run the tests
-
-```bash
-make test             # all tests
-make test-unit        # unit tests
-make test-integration # integration tests (requires Postgres)
-pnpm test:e2e         # Playwright e2e tests
-```
-
-For test types, coverage requirements, and deeper testing detail, see the [Bunting-Admin repository](https://github.com/BenjaminBriggs/Bunting-Admin) (`docs/testing.md`).
+For the production-image stack, add the same `-p bunting-local -f ... --env-file ...` arguments.
 
 ## Next steps
 
-- [Production deployment](production-deployment.md): container image, managed Postgres, S3, and the CDN requirement
-- [Authentication & access control](authentication.md): auth providers, roles, and the access list
+- [Create a Flag](../../dashboard/create-a-flag.md) and [Publish Your Changes](../../dashboard/publishing.md)
+- [Production Deployment](production-deployment.md) when you are ready to run it for real

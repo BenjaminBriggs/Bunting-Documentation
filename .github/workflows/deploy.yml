@@ -1,39 +1,103 @@
 name: Deploy docs
 
+# The site is versioned with mike on the gh-pages branch, and GitHub Pages
+# serves that branch's contents (Pages source: GitHub Actions).
+#   push to main      -> /dev/ (also /latest/ until the first release)
+#   tag vX.Y[.Z]      -> /X.Y/, which becomes /latest/ and the default unless
+#                        a newer release is already deployed
+# See docs/contributing/writing-docs.md, "Versions".
+#
+# Two jobs, so no deploy is ever lost:
+#   version  commits this run's version to gh-pages. Runs for different refs
+#            proceed in parallel and retry on a push race; a newer run for the
+#            same ref (main) replaces an older one.
+#   publish  uploads gh-pages as it is when the job starts. A newer publish may
+#            replace a queued one, which is safe: it serves every version.
+# The github-pages environment must allow deployments from main and from tags
+# matching v* (Settings > Environments > github-pages).
+
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  build:
+  version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # mike commits to gh-pages
+    concurrency:
+      group: docs-version-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # page dates come from git history; mike needs gh-pages
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: mkdocs build --strict
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
+          cache: pip
 
-  deploy:
-    needs: build
+      - run: pip install -r requirements.txt
+
+      - name: Build (strict)
+        run: mkdocs build --strict
+
+      # A release tag must not send readers to versions they can't download:
+      # every component version in the release's Compatibility matrix row must
+      # be tagged and published. Re-run the workflow once they are.
+      - name: Check the release's components are published
+        if: startsWith(github.ref, 'refs/tags/')
+        run: python scripts/check_release.py --docs . --tag "$GITHUB_REF_NAME"
+
+      - name: Deploy this version to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then target="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_REF" == refs/heads/main ]]; then target=dev
+          else echo "::error::Deploy only from main (as dev) or a release tag, not $GITHUB_REF"; exit 1; fi
+          for attempt in 1 2 3 4 5; do
+            # Start from the remote branch each time, so a retry re-applies
+            # this version on top of whatever another run pushed meanwhile.
+            git fetch origin +gh-pages:gh-pages || echo "No gh-pages branch yet; mike will create it."
+            scripts/deploy_version.sh "$target"
+            if git push origin gh-pages; then
+              exit 0
+            fi
+            echo "gh-pages moved while deploying (attempt $attempt); retrying."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Couldn't push gh-pages after 5 attempts."
+          exit 1
+
+  publish:
+    needs: version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
       - id: deployment
         uses: actions/deploy-pages@v4

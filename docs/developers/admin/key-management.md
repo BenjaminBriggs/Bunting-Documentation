@@ -1,6 +1,6 @@
 # Signing Keys & Security Operations
 
-This page is the operator's guide to the RS256 keys that sign every published `config.json`: how they are generated, how they are protected at rest, and how to rotate them safely. For *why* the signing model works this way (detached JWS, offline verification, the fallback chain), see the [Security model](../../concepts/security-model.md). Signing keys are entirely separate from admin login; that is covered in [Authentication & access control](authentication.md).
+This page is the operator's guide to the RS256 keys that sign every published `config.json`: how they are generated, how they are protected at rest, and how to rotate them safely. For *why* the signing model works this way (detached JWS, offline verification, the fallback chain), see the [Security Model](../../concepts/security-model.md). Signing keys are entirely separate from admin login; that is covered in [Authentication & Access Control](authentication.md).
 
 ## Key lifecycle at a glance
 
@@ -10,39 +10,49 @@ This page is the operator's guide to the RS256 keys that sign every published `c
 4. **Verify**: SDK clients verify offline against the embedded public keys; they never fetch keys at runtime.
 5. **Rotate**: activate the standby key, mint a new standby, and ship builds that carry the new set. See [Planned rotation](#planned-rotation).
 
-The `kid` is a stable string (e.g. `"v1"`, `"2026-01"`) that identifies which public key verifies a given signature. It is set when the key is generated.
+Each key's `kid` (key ID) is a random 32-character lowercase hex string generated with the key, for example `3f9a0c4e1b7d2a685e0f4c9b1a2d3e4f`. It is unique on the instance, never changes, and is what the SDK matches against the `kid` in a signature's header.
 
 ## Generate keys
 
-Keys are generated inside the app using Node's `crypto.generateKeyPair` (RSA-2048, RS256). Two artifacts result:
+Keys are generated inside the admin with Node's `crypto.generateKeyPair` (RSA-2048, RS256). Two artifacts result:
 
-- **Public key**: a PEM in SPKI format (the standard `-----BEGIN PUBLIC KEY-----` header, not `-----BEGIN RSA PUBLIC KEY-----`). Stored unencrypted; this is the value distributed to SDK clients via the bootstrap plist.
+- **Public key**: a PEM in SPKI format (the standard `-----BEGIN PUBLIC KEY-----` header, not `-----BEGIN RSA PUBLIC KEY-----`). Stored unencrypted; this is the value distributed to SDK clients in bootstrap files.
 - **Private key**: a PKCS#8 PEM, encrypted immediately before being written to the database. It is never stored as plaintext, never exposed to SDK clients, and never included in any published artifact.
 
 Only ADMIN users can generate, rotate, export, import, or delete signing keys; see [Roles](authentication.md#roles). The mutating key endpoints return `403` for anyone else.
 
 ## Protect private keys at rest
 
-Private keys are encrypted at rest using one of two schemes, selected by environment variable. If neither is set, the app refuses to generate or sign keys; there is no plaintext-at-rest mode.
+Private keys are encrypted before they are stored, with one of two schemes chosen by environment variable (see [Signing-key protection](configuration.md#signing-key-protection)). There is no plaintext mode: if neither is set, the production server does not serve requests at all (see [Boot sequence](production-deployment.md#boot-sequence)).
 
-### AWS KMS (recommended for production)
+**Choose once.** Each stored key can be decrypted only by the scheme and secret it was written with, and the admin has no tool to re-encrypt stored keys. Changing `SIGNING_KEY_SECRET`, or switching between the local scheme and KMS, makes every existing key unreadable, so publishing fails for every existing app. If both variables are set, KMS is used, so adding `SIGNING_KEY_KMS_KEY_ID` to an instance whose keys use `SIGNING_KEY_SECRET` has the same effect.
 
-```bash
-SIGNING_KEY_KMS_KEY_ID=arn:aws:kms:us-east-1:123456789:key/key-id
-```
-
-The app's IAM role must allow `kms:Encrypt` and `kms:Decrypt` on the key. The RSA-2048 PKCS#8 PEM is under KMS's 4 KB plaintext limit, so it is encrypted directly; no data-key envelope is needed. KMS handles audit logging and IAM-scoped access control for free.
-
-### Local AES-256-GCM (self-hosted / development)
+### AWS KMS
 
 ```bash
-SIGNING_KEY_SECRET=<64 hex chars from `openssl rand -hex 32`>
+SIGNING_KEY_KMS_KEY_ID=arn:aws:kms:us-east-1:123456789012:key/<key-id>
+AWS_REGION=us-east-1   # optional: defaults to S3_REGION, then us-east-1
 ```
 
-The encryption key is derived per-write using scrypt with a random 16-byte salt. Treat this secret with the same care as a database password.
+Use a symmetric encryption key. The private key PEM (about 1.7 KB) is under KMS's 4 KB limit, so it is encrypted directly, without a data key. The KMS client takes credentials from the AWS default chain (task role, instance profile or the standard `AWS_*` variables), never from `S3_ACCESS_KEY_ID`, and needs:
 
-!!! warning
-    Rotating `SIGNING_KEY_SECRET` invalidates all existing encrypted rows; re-encrypt them before removing the old value. Do not use this scheme in production without an external secret manager.
+```json
+{
+  "Effect": "Allow",
+  "Action": ["kms:Encrypt", "kms:Decrypt"],
+  "Resource": "arn:aws:kms:us-east-1:123456789012:key/<key-id>"
+}
+```
+
+KMS adds audit logging and IAM-scoped access to the key. The database alone is then useless to an attacker without KMS access.
+
+### Local AES-256-GCM
+
+```bash
+SIGNING_KEY_SECRET=<output of: openssl rand -hex 32>
+```
+
+Each key is encrypted with AES-256-GCM under a key derived from the secret with scrypt and a random 16-byte salt. Anyone with both the database (or a backup) and the secret can sign configs your apps trust, so keep the secret out of the database host's backups and in a secrets manager. Without it, a restored backup cannot sign.
 
 ### Storage format
 
@@ -65,7 +75,7 @@ or, for KMS:
 { "scheme": "kms", "v": 1, "keyId": "arn:...", "ciphertext": "..." }
 ```
 
-Legacy plaintext PEM rows (created before encryption was added) are accepted transparently and re-encrypted on the next write.
+Rows created before encryption was added hold a plaintext PEM. They are still read as they are; nothing re-encrypts them.
 
 ## Key states
 
@@ -81,8 +91,8 @@ Every key belongs to one app and has exactly one state:
 - **Only retired keys can be deleted.** Deleting destroys the private half, so export it first if you might ever need it.
 - Activation is atomic: the previous `ACTIVE` key drops to `STANDBY` in the same transaction, so it stays trusted and stays in new bootstrap files.
 - A retired key can never be re-activated.
-- **New standby key** (Settings → Signing keys) always creates a `STANDBY` key.
-- Every publish and every bootstrap download first makes sure the app has an `ACTIVE` key and at least one `STANDBY` key, minting a standby when none is left. So every bootstrap file you download already trusts the next key.
+- **New standby key** (in the **Signing keys** card under **Settings**) always creates a `STANDBY` key.
+- Every publish and every bootstrap download first makes sure the app has an `ACTIVE` key and at least one `STANDBY` key, minting a standby when none is left (or promoting the oldest standby if there is no active key). So every bootstrap file you download already trusts the next key, and retiring the last standby key gets you a fresh one on the next publish or download.
 
 The SDK trusts exactly the public keys that were in the bootstrap file when the app was built. A config signed by any other key is rejected, and the app keeps its last cached config. That is why bootstrap files list every non-retired key: a binary built today trusts the current `ACTIVE` key and every `STANDBY` key, so activating one of those standbys later doesn't break it.
 
@@ -90,7 +100,7 @@ The SDK trusts exactly the public keys that were in the bootstrap file when the 
 
 Keys are designed to be long-lived (a year or more). Rotation is always: make sure the key you are about to sign with is already in the builds you care about, then switch to it.
 
-1. In **Settings → Signing keys**, confirm the app has a `STANDBY` key. Apps created by this version of the admin have one from the start, and every build made from a bootstrap file downloaded since then trusts it.
+1. In the **Signing keys** card under **Settings**, confirm the app has a `STANDBY` key. Apps created by this version of the admin have one from the start, and every build made from a bootstrap file downloaded since then trusts it.
 2. **Activate** the standby key. New publishes are signed with it, and the previous active key becomes `STANDBY` (still trusted, still in new bootstrap files).
 3. Click **New standby key** to mint the next rotation target.
 4. **Publish**, so the live `config.json` is signed with the newly active key. Builds that trust it verify the new config; builds that don't keep their last cached config.
@@ -107,10 +117,10 @@ Step 2 only keeps every build working when the standby key was created before th
 
 ## Export and import keys
 
-An admin can export a key (Settings → Signing keys → **Export**) as a passphrase-encrypted JSON file. Use it for an offline backup, or to move an app to another admin instance without breaking shipped builds.
+An admin can export a key (**Export** on the key in the **Signing keys** card) as a passphrase-encrypted JSON file. Use it for an offline backup, or to move an app to another admin instance without breaking shipped builds.
 
-- The passphrase must be at least 12 characters. The private key is encrypted with AES-256-GCM under a key derived from the passphrase with scrypt, and the key's metadata is authenticated, so editing the file makes import fail.
-- **Import** adds the key to the target app as a `STANDBY` key with its original `kid`. It checks that the key is RSA of at least 2048 bits, then re-encrypts it with this instance's at-rest scheme.
+- The passphrase must be at least 12 characters. The private key (PKCS#8 DER) is encrypted with AES-256-GCM under a key derived from the passphrase with scrypt (N=2^17, r=8, p=1, random 16-byte salt). Every field except the ciphertext and tag is authenticated, so editing the file makes import fail. The file format is shown in [`POST /api/keys/export`](../../reference/admin-api.md#post-apikeysexport).
+- **Import** adds the key to the target app as a `STANDBY` key with its original `kid`. It accepts scrypt costs from N=2^14 to N=2^18 (r=8, p=1), checks that the key is RSA of at least 2048 bits with a 32-character hex `kid`, then encrypts it with this instance's at-rest scheme.
 - Key IDs are unique per instance, so a key can't be imported while a key with the same `kid` or the same key material exists anywhere on the instance. To move a key between apps on one instance, export it, retire and delete it in the source app, then import it.
 - Anyone with the file and the passphrase can sign configs your apps will trust. Store the file and the passphrase separately, ideally in a secrets manager. Neither the passphrase nor key material is ever logged; export and import are recorded in the activity log by key ID only.
 
@@ -125,31 +135,27 @@ An admin can export a key (Settings → Signing keys → **Export**) as a passph
 
 If no uncompromised standby key exists, you have to activate a key that shipped builds don't trust. Those builds then stop receiving updates (they keep their last cached config) until users install a new binary.
 
-**Replay** is also possible: signatures have no expiry and `config_version` is not checked for monotonicity, so an attacker controlling the CDN or object storage can replay any previously-signed artifact. Short cache TTLs and key rotation bound the exposure but do not eliminate it.
+**Replay** is also possible: signatures have no expiry and `config_version` is not checked for monotonicity, so an attacker controlling the CDN or object storage can replay any previously-signed artifact. Cache TTLs don't limit it, and retiring a key in the admin doesn't protect builds already shipped, because they keep trusting the keys compiled into them. See [what the signing model does not protect](../../concepts/security-model.md#what-the-signing-model-does-not-protect).
 
-**At-rest encryption secret (`SIGNING_KEY_SECRET`).** Rotate it, re-encrypting all stored private keys before removing the old value. If the secret leaked alongside database access, treat the private keys themselves as compromised and rotate them too.
+**At-rest encryption secret (`SIGNING_KEY_SECRET`).** The secret alone cannot sign anything: an attacker also needs the encrypted keys from the database or a backup. If only the secret leaked, lock down database and backup access. If both leaked, treat every private key as compromised and follow the steps above. The admin has no built-in way to change the secret on an existing instance (see [Protect keys at rest](#protect-private-keys-at-rest)), so the new keys are encrypted under the same secret: protect the database accordingly.
 
 ## Deleting an app
 
 Signing keys never cascade with their app. Deleting an app is admin-only and requires you to type the app's identifier to confirm. The admin refuses while the app still has signing keys unless you also explicitly confirm deleting them; the dialog lists the keys, with export buttons, and an acknowledgment checkbox first.
 
-The app's last `config.json` stays in storage, so shipped binaries keep using it, but they will never receive another update. If those binaries are still live, deleting the app and its keys breaks verification for them permanently: even if you recreate an app with the same identifier, its configs are signed with new keys those builds don't trust. Export the keys first if you might ever restore the app, and import them into the recreated app before its first publish.
+The app's last `config.json` stays in storage, so shipped binaries keep using it, but they will never receive another update. If those binaries are still live, deleting the app and its keys breaks verification for them permanently: even if you recreate an app with the same identifier, its configs are signed with new keys those builds don't trust. Export the keys first if you might ever restore the app. To restore it, recreate the app (which publishes an empty config signed with a new key that those builds reject), import the exported keys (they arrive as `STANDBY`), activate one that the shipped builds trust, and publish.
 
 ## Routine security operations
 
-Beyond key handling, operators are responsible for:
+- **Back up the secret with the database.** A backup restores signing only together with the `SIGNING_KEY_SECRET` (or KMS key) that was in use when it was taken.
+- **Treat `SIGNING_KEY_SECRET` as permanent.** See [Protect keys at rest](#protect-private-keys-at-rest).
+- **Export keys you might need again** before retiring or deleting them, and before deleting an app.
+- **Review the activity log** (`GET /api/activity?entityType=signing_key`) for unexpected activations, exports and imports.
 
-| Concern | Operator responsibility |
-| --- | --- |
-| Secret rotation | Rotate `NEXTAUTH_SECRET` and `SIGNING_KEY_SECRET` on a schedule; re-encrypt signing keys after rotating `SIGNING_KEY_SECRET` |
-| Audit-log retention | The `audit_logs` (publish ledger), `activity_logs` (entity change trail), and `publications` tables grow unbounded; set a retention policy or scheduled pruning |
-| Database backups | Use your Postgres provider's snapshot / PITR capability, or the bundled backups in the deploy bundle; a restored database only signs if you still have the `SIGNING_KEY_SECRET` (or KMS key) in use when the dump was taken |
-| TLS | Terminate at the reverse proxy; never expose port 3000 directly |
-
-See [Production deployment](production-deployment.md) for the full operator checklist, and note that `config.json` is a public artifact served from a CDN, so do not put secrets, PII, or sensitive business logic in flag configurations.
+`config.json` is public: anyone who knows the URL can read it. Never put secrets or personal data in flag values. The remaining operator duties are listed in [Production Deployment](production-deployment.md#what-operators-provide).
 
 ## Next steps
 
-- [Security model](../../concepts/security-model.md): signing, verification, and the fallback chain in depth
-- [Authentication & access control](authentication.md): who can generate keys and publish
-- [Publishing changes](../../dashboard/publishing.md): how signing fits into the publish workflow
+- [Security Model](../../concepts/security-model.md): signing, verification, and the fallback chain in depth
+- [Authentication & Access Control](authentication.md): who can generate keys and publish
+- [Publish Your Changes](../../dashboard/publishing.md): how signing fits into the publish workflow

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{#- Shown on every version except the default (latest release), including dev. -#}
+{% block outdated %}
+  You're reading docs for a version other than the latest release.
+  <a href="{{ '../' ~ base_url }}">
+    <strong>Go to the latest release's docs.</strong>
+  </a>
+{% endblock %}

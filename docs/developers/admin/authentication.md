@@ -1,207 +1,171 @@
 # Authentication & Access Control
 
-This page covers how Bunting Admin authenticates users, controls access, and assigns roles. It does not cover artifact signing keys: the RS256 keys that sign `config.json` are a separate concern documented in [Signing keys & security operations](key-management.md).
+This page covers how people sign in to Bunting Admin, who is let in, and what each role can do. It is not about the keys that sign `config.json` for your apps; those are in [Signing Keys & Security Operations](key-management.md). Every variable named here is described in the [Configuration Reference](configuration.md#authentication).
 
-## Auth layer
+## Two modes
 
-The admin is an [Auth.js v5 (NextAuth)](https://authjs.dev) application. Sessions use the JWT strategy: no session table is needed, and the same configuration works across multiple instances without shared state. JWTs expire after 14 days and are refreshed if the user is active within a ~24-hour window (`updateAge`).
+`AUTH_MODE` chooses who authenticates users:
 
-`AUTH_MODE` selects how users are authenticated:
+- **`oidc`** (the default): the admin runs sign-in itself with [Auth.js](https://authjs.dev), against your OpenID Connect provider or a named provider (Google, GitHub, Microsoft). The access list decides who may enter.
+- **`proxy`**: an identity-aware proxy in front of the admin (oauth2-proxy, Cloudflare Access, Google IAP, Pomerium) authenticates users and passes their email to the admin. The proxy decides who may enter.
 
-- `oidc` (default): the app is an OpenID Connect relying party; bring your own IdP, named OAuth providers, or magic links.
-- `proxy`: a trusted reverse proxy / identity-aware proxy in front of the app authenticates users.
+In both modes every request except sign-in pages, `/api/auth/*` and `/api/health` needs an identity; without one, pages redirect to sign-in and API calls get `401`. There is no built-in username and password.
 
-In production `oidc` mode, if no provider is configured the app refuses to boot.
+## Sign-in providers (`oidc` mode)
 
-## Sign-in methods
+Configure one or more. The sign-in page shows a button for each, and in production the admin will not serve requests until at least one is set (see [Boot sequence](production-deployment.md#boot-sequence)). Every provider's callback URL is `<NEXTAUTH_URL>/api/auth/callback/<id>`.
 
-The sign-in page shows whichever providers are configured via environment variables. Any combination is valid.
+| Provider | Variables | Callback `<id>` |
+|---|---|---|
+| Any OpenID Connect provider | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | `oidc` |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `google` |
+| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `github` |
+| Microsoft Entra ID | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` | `azure-ad` |
 
-| Method | Provider env vars |
-| --- | --- |
-| Generic OIDC (any IdP) | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` |
-| Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
-| GitHub OAuth | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
-| Microsoft (Azure AD) OAuth | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |
-| Email magic links (via Resend) | `RESEND_API_KEY`, `EMAIL_FROM` |
+The provider must return an email address: sign-ins without one are refused.
 
 ### Generic OIDC
 
-Works with Okta, Auth0, Keycloak, Google Workspace, Azure, and any other OpenID Connect provider. The IdP must be discoverable at `<OIDC_ISSUER>/.well-known/openid-configuration`. Register this redirect URI with your IdP:
+Works with Okta, Auth0, Keycloak, Google Workspace, Entra ID and any other OpenID Connect provider that publishes `<OIDC_ISSUER>/.well-known/openid-configuration`. Register `<NEXTAUTH_URL>/api/auth/callback/oidc` as the redirect URI. The sign-in button reads **Continue with SSO**. `OIDC_SCOPES` overrides the default `openid email profile`.
 
-```
-<NEXTAUTH_URL>/api/auth/callback/oidc
-```
-
-Optional extras: `OIDC_PROVIDER_NAME` sets the sign-in button label, and `OIDC_SCOPES` overrides the default `openid email profile`.
+This is the most flexible option: to limit sign-in to one organization, configure that in your provider, or rely on the access list.
 
 ### Google
 
-1. Visit the [Google Cloud Console](https://console.cloud.google.com) and select a project.
-2. Create an OAuth 2.0 Client ID for a web application.
-3. Add your app domain to the Authorized JavaScript origins and the redirect URI (`<NEXTAUTH_URL>/api/auth/callback/google`).
-4. Set the Client ID and Client Secret as `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+1. In the [Google Cloud Console](https://console.cloud.google.com), create an OAuth 2.0 client ID for a web application.
+2. Add `<NEXTAUTH_URL>/api/auth/callback/google` as an authorized redirect URI.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ### GitHub
 
-1. Open **Settings → Developer settings → OAuth Apps** on GitHub.
-2. Create a new OAuth App with the callback URL `https://<your-domain>/api/auth/callback/github`.
-3. Set the Client ID and Secret as `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`.
+1. On GitHub, open **Settings → Developer settings → OAuth Apps** and create an app.
+2. Set its callback URL to `<NEXTAUTH_URL>/api/auth/callback/github`.
+3. Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 
-### Microsoft
+### Microsoft Entra ID
 
-1. In the [Azure Portal](https://portal.azure.com), open **App registrations** and create a new application.
-2. Configure a web redirect URI that ends with `/api/auth/callback/azure-ad`.
-3. Set the Client ID, Client Secret, and Tenant ID as `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` / `MICROSOFT_TENANT_ID`.
+1. In the [Azure Portal](https://portal.azure.com), open **App registrations** and register an application.
+2. Add a web redirect URI `<NEXTAUTH_URL>/api/auth/callback/azure-ad`.
+3. Set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` and `MICROSOFT_TENANT_ID`.
 
-`MICROSOFT_TENANT_ID` scopes sign-in to one Azure AD tenant.
+!!! warning "`MICROSOFT_TENANT_ID` does not restrict the tenant"
+    The sign-in page shows the Microsoft button only when `MICROSOFT_TENANT_ID` is set, but its value is not passed to the provider, which uses Microsoft's multi-tenant `common` endpoint. Accounts from any tenant can complete sign-in, and only the access list keeps them out. To accept only your tenant, also set `AUTH_MICROSOFT_ENTRA_ID_ISSUER=https://login.microsoftonline.com/<tenant-id>/v2.0`, which Auth.js reads directly.
 
 ### Email magic links (Resend)
 
-1. Create an account at [Resend](https://resend.com) and generate an API key.
-2. Set the key as `RESEND_API_KEY` and the sending address as `EMAIL_FROM`.
-
-### Trusted reverse-proxy mode
-
-If an identity-aware proxy (oauth2-proxy, Cloudflare Access, Google IAP, Pomerium) sits in front of the admin, set `AUTH_MODE=proxy`. The app reads user identity from a request header instead of performing its own OAuth flow.
-
-**Signed-JWT mode (preferred):**
-
-```bash
-AUTH_PROXY_JWKS_URL=https://proxy.example.com/.well-known/jwks.json
-AUTH_PROXY_JWT_HEADER=cf-access-jwt-assertion
-AUTH_PROXY_JWT_AUDIENCE=your-audience
-AUTH_PROXY_JWT_EMAIL_CLAIM=email   # optional, defaults to "email"
-```
-
-The app verifies the JWT cryptographically. When `AUTH_PROXY_JWKS_URL` is set, the plain email header is ignored, which prevents header-injection and downgrade attacks.
-
-**Plain-header mode (only safe when the app is network-isolated):**
-
-```bash
-AUTH_PROXY_EMAIL_HEADER=x-forwarded-email
-```
-
-The app trusts whatever email the proxy sets. Ensure the app cannot be reached except through the proxy.
+!!! danger "Do not enable Resend in this release"
+    Setting `RESEND_API_KEY` adds Auth.js's email provider, which requires a database adapter that Bunting Admin does not configure. Auth.js then rejects every authentication request with a configuration error (`MissingAdapter` in the server log), so **nobody can sign in with any provider**. Leave `RESEND_API_KEY` unset.
 
 ### Local development
 
-There is no built-in username/password login; local development uses the same providers as production. The bundled Docker setup runs a real Dex OIDC container (see [Local development](local-development.md)). The legacy dev-credentials variables (`DEV_ADMIN_EMAIL`, `DEV_ADMIN_PASSWORD`, `DISABLE_DEV_AUTH`) are no longer honored; if any of them is set in production the app refuses to boot, to catch stale configuration.
+Local development signs in through a real OpenID Connect provider too: the repository's Docker stack runs [Dex](https://dexidp.io). See [Local Development](local-development.md). The old development-login variables `DEV_ADMIN_EMAIL`, `DEV_ADMIN_PASSWORD` and `DISABLE_DEV_AUTH` do nothing, and if any of them is present in production the admin refuses to serve requests.
 
-## First-admin bootstrap
+## Proxy mode
 
-There is no setup wizard or pre-seeding step. How the first admin is created depends on the auth mode:
+Set `AUTH_MODE=proxy` when an identity-aware proxy authenticates users. The admin then takes each request's identity from the proxy instead of running sign-in, and there is no sign-out button (the proxy owns the session).
 
-**`oidc` mode:** the first user to complete sign-in is automatically granted the `ADMIN` role and skips the access-list check, but only on a genuinely fresh install, where both the user table and the access list are empty. If the access list already has any entry (for example because a `proxy`-mode instance bootstrapped first), sign-in is checked against it like any subsequent user. The bootstrapped admin is also written into the access list as an `EMAIL`/`ADMIN` entry, so they remain authorized on subsequent sign-ins rather than being locked out.
+**Signed JWT (recommended).** The proxy sends a signed assertion, which the admin verifies against the proxy's published keys:
 
-**`proxy` mode:** there is no discrete sign-in event, so the same outcome is reached directly against the access list: the first authenticated proxy request on an instance with a completely empty access list (and no `ADMIN` user row from a mixed deployment) is granted `ADMIN` and written into the access list as an `EMAIL`/`ADMIN` entry. The check is race-safe: it runs inside one transaction serialized by a Postgres advisory lock, so two concurrent first requests from different identities cannot both bootstrap as `ADMIN`.
+```bash
+AUTH_MODE=proxy
+AUTH_PROXY_JWKS_URL=https://<team>.cloudflareaccess.com/cdn-cgi/access/certs
+AUTH_PROXY_JWT_HEADER=cf-access-jwt-assertion
+AUTH_PROXY_JWT_AUDIENCE=<your application audience tag>
+# AUTH_PROXY_JWT_EMAIL_CLAIM=email   # the default
+```
 
-Whichever mode bootstraps first "claims" the instance; the two paths are mutually exclusive by construction (each requires the access list to still be empty).
+The JWT's signature and `aud` claim must check out, and the email is read from the named claim. When `AUTH_PROXY_JWKS_URL` is set, the plain email header is ignored entirely, so a forged header cannot downgrade to unsigned trust.
 
-## Access lists
+**Plain header.** The proxy sends the email in a header (default `x-forwarded-email`, set with `AUTH_PROXY_EMAIL_HEADER`). The admin trusts whatever that header says, so **this is only safe if nothing but the proxy can reach the admin**. Anyone who can reach the container directly can claim any email.
 
-All sign-ins after the bootstrap are checked against the access list before a session is created. A user is allowed in if their exact email address or their `@domain` appears in the list. If neither matches, the sign-in is rejected with an "access denied" error.
+In proxy mode **the access list does not control entry**: every identity the proxy passes through gets in, as `DEVELOPER` unless the access list gives it a role. Restrict who can reach the admin in the proxy's own policy.
 
-Each entry has a `type` (`EMAIL` or `DOMAIN`), a `value`, and a `role`:
+## First admin
 
-| type | value | role | Effect |
-| --- | --- | --- | --- |
-| `EMAIL` | `alice@example.com` | `ADMIN` | Alice signs in as ADMIN |
-| `DOMAIN` | `@example.com` | `DEVELOPER` | All @example.com addresses sign in as DEVELOPER |
+There is no setup wizard and nothing to seed. On a fresh install, where there are no users and no access-list entries, the first identity to arrive becomes `ADMIN`, and is written into the access list as an `EMAIL` entry with role `ADMIN`.
 
-Email matching takes precedence over domain matching: a specific email entry overrides a domain entry for the same address. Values are stored lowercased. Absent a usable role on the matching entry, new users default to `DEVELOPER`.
+- In `oidc` mode this happens at the first successful sign-in.
+- In `proxy` mode it happens on the first authenticated request. It is serialized by a database lock, so two simultaneous first requests cannot both become admin.
 
-Admins manage the access list from **Settings → Team** in the dashboard, or via the admin API; see [Admin API](../../reference/admin-api.md).
+Whichever mode bootstraps first claims the instance: once the access list has an entry, nobody else is promoted automatically. **Sign in yourself before you share the URL.**
+
+## Access list
+
+The access list maps email addresses and domains to roles:
+
+| Type | Value | Role | Effect |
+|---|---|---|---|
+| `EMAIL` | `alice@example.com` | `ADMIN` | Alice is an admin. |
+| `DOMAIN` | `@example.com` | `DEVELOPER` | Everyone at example.com is a developer. |
+
+An exact email entry wins over a domain entry. Values are stored lowercase, and email entries match regardless of case.
+
+!!! warning "Known issue"
+    In `oidc` mode, domain entries match only when the domain part of the signed-in email is already lowercase: `alice@example.com` matches `@example.com`, but `Alice@Example.COM` doesn't, so that user is refused. `proxy` mode isn't affected, because it lowercases the email first. **Workaround:** add an `EMAIL` entry for that user, or have your identity provider send lowercase emails.
+
+- In `oidc` mode, every sign-in after the first admin is checked against it: someone whose email and domain are both missing is refused, and sees "Your email isn't authorized for this instance. Ask an admin to grant access, then try again." Their role is the matching entry's role.
+- In `proxy` mode, it only assigns roles; see [Proxy mode](#proxy-mode).
+
+Admins add entries under **Settings → User Management → Grant access**, or with the [access-list API](../../reference/admin-api.md#post-apiaccess-list). In `oidc` mode, the page lists entries only until someone they match signs in (an email entry once that user has, a domain entry once anyone in the domain has); after that it shows the user instead, and the entry can't be removed or changed there. In `proxy` mode nobody is recorded as signed in, so every entry stays listed and can be removed there.
+
+In `oidc` mode, to change the role of someone who has signed in, replace their entry through the API: find its `id` with [`GET /api/access-list`](../../reference/admin-api.md#get-apiaccess-list), remove it with [`DELETE /api/access-list`](../../reference/admin-api.md#delete-apiaccess-list), and add it again with the new role with `POST /api/access-list`. When the new role applies depends on the mode; see [Roles](#roles).
+
+!!! warning "Known issue"
+    The access-list API doesn't stop an admin from removing the last `ADMIN` entry, their own included, and then nobody can manage access. In `oidc` mode the removed admin keeps the role until their session ends, then is refused at the next sign-in unless a domain entry matches (which gives that entry's role); in `proxy` mode, from the next request they get a matching domain entry's role or `DEVELOPER`, and if the access list is now empty, whoever makes the next request becomes `ADMIN`. **Recovery:** add the entry in the database. With the deploy bundle, using your email in lowercase:
+
+    ```bash
+    docker compose exec postgres psql -U bunting -d bunting -c \
+      "INSERT INTO access_list (id, type, value, role) VALUES ('recovered-admin', 'email', 'you@example.com', 'admin') ON CONFLICT (type, value) DO UPDATE SET role = 'admin';"
+    ```
+
+    In `proxy` mode the role applies from your next request; in `oidc` mode, sign out and in again.
 
 ## Roles
 
-There are two roles: `ADMIN` and `DEVELOPER`.
+There are two roles, `ADMIN` and `DEVELOPER`. A user's role applies to every app on the instance; there are no per-app permissions.
 
-### ADMIN
+| Action | Developer | Admin |
+|---|---|---|
+| Create and edit flags, tests and rollouts; complete and abandon them | Yes | Yes |
+| Create apps | Yes | Yes |
+| View signing keys, download bootstrap files, decode fingerprints | Yes | Yes |
+| Publish | No | Yes |
+| Rename, change fetch policy of, or delete apps | No | Yes |
+| Create, activate, retire, delete, export and import signing keys | No | Yes |
+| Manage the access list and users | No | Yes |
+| Read the activity log | No | Yes |
 
-- Full dashboard access
-- Publish config artifacts to S3 (see [Publishing changes](../../dashboard/publishing.md))
-- Manage the access list (add/remove email and domain entries)
-- View and update all user roles via `/api/users`
-- Manage signing keys: create, activate, retire, delete (retired keys only), export and import
-- Update and delete apps (deleting requires typing the app identifier and confirming signing-key deletion)
+The server enforces these rules on every route, whatever the dashboard shows. [Admin API](../../reference/admin-api.md#authorization) lists the admin-only routes.
 
-### DEVELOPER
+### Changing a role
 
-- Create and edit flags, tests, and rollouts, and create apps
-- Cannot publish config artifacts
-- Cannot update or delete apps
-- Cannot access **Settings → Team** (user management)
-- Cannot manage signing keys (they can see the key list)
+What counts is the role the admin resolves for each request:
 
-The dashboard learns the signed-in user and their role from `GET /api/me`, which works the same in `oidc` and `proxy` mode. In `proxy` mode the whole dashboard works from that identity, and there is no sign-out control, because the proxy owns the session.
+- **`oidc` mode:** the role is read from the access list **when the user signs in** and kept in their session. Changing their access-list entry takes effect the next time they sign in.
+- **`proxy` mode:** the role is read from the access list on every request, so changes apply immediately.
 
-An admin cannot demote their own account to `DEVELOPER`.
+The role selector on the **User Management** page changes only the stored user record. In `oidc` mode the next sign-in overwrites it from the access list, and in `proxy` mode it is never read, so it has no lasting effect. Change the access-list entry instead.
 
-### How authorization is enforced
+The role selector won't let an admin set their own role to `DEVELOPER`. Nothing stops them removing their own access-list entry, though; see the known issue under [Access list](#access-list).
 
-Authentication is enforced globally in middleware: unauthenticated requests are rejected (401 for `/api/*`, a redirect otherwise) before reaching any route handler. Authorization (role checks) is enforced per-route: publish, key management (writes, including export and import), app update and delete, activity, users, and access-list routes are ADMIN-only; app reads and creation, flags, tests, rollouts, key reads, and config decode are open to any authenticated user. Defense-in-depth at the network layer (reverse proxy, IAP, or private network) is still recommended.
+### Revoking access
 
-## Session configuration
+In `oidc` mode, removing someone from the access list stops their next sign-in, but **does not end a session they already have**. A session lasts 14 days and is extended while it is in use, so an active user can stay signed in. To cut everyone off at once, change `NEXTAUTH_SECRET` and restart: every session becomes invalid and everyone must sign in again, through the access list.
+
+In `proxy` mode, revoke access in the proxy.
+
+## Sessions
 
 | Setting | Value |
-| --- | --- |
-| Strategy | JWT |
-| Max age | 14 days |
-| Update age | ~24 hours |
+|---|---|
+| Strategy | Signed and encrypted JWT in a cookie (no session table) |
+| Lifetime | 14 days, extended while in use |
 | Secret | `NEXTAUTH_SECRET` |
+| Contents | Email, name, picture, user ID and the role at sign-in |
 
-`NEXTAUTH_SECRET` must be set in all environments. Generate one with:
-
-```bash
-openssl rand -base64 32
-```
-
-## Environment variables reference
-
-```bash
-# Required in all environments
-NEXTAUTH_URL="https://admin.your-domain.com"
-NEXTAUTH_SECRET="<random base64 string>"
-
-# Auth mode (defaults to "oidc")
-AUTH_MODE="oidc"   # or "proxy"
-
-# Generic OIDC (optional)
-OIDC_ISSUER="https://accounts.google.com"
-OIDC_CLIENT_ID="..."
-OIDC_CLIENT_SECRET="..."
-OIDC_PROVIDER_NAME="Google Workspace"  # optional button label
-OIDC_SCOPES="openid email profile"     # optional, this is the default
-
-# Named OAuth providers (optional; configure as many as you need)
-GOOGLE_CLIENT_ID="..."
-GOOGLE_CLIENT_SECRET="..."
-GITHUB_CLIENT_ID="..."
-GITHUB_CLIENT_SECRET="..."
-MICROSOFT_CLIENT_ID="..."
-MICROSOFT_CLIENT_SECRET="..."
-MICROSOFT_TENANT_ID="..."              # optional, scopes to one tenant
-
-# Email magic links via Resend (optional)
-RESEND_API_KEY="re_..."
-EMAIL_FROM="noreply@your-domain.com"
-
-# Trusted proxy mode (optional; replaces OAuth flow)
-AUTH_PROXY_JWKS_URL="https://proxy.example.com/.well-known/jwks.json"
-AUTH_PROXY_JWT_HEADER="cf-access-jwt-assertion"
-AUTH_PROXY_JWT_AUDIENCE="your-audience"
-AUTH_PROXY_JWT_EMAIL_CLAIM="email"     # optional, defaults to "email"
-AUTH_PROXY_EMAIL_HEADER="x-forwarded-email"  # plain-header fallback
-```
-
-The canonical reference is [`.env.example`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/.env.example) in the Bunting-Admin repository.
-
-## What this is not
-
-Admin authentication controls who can log into the dashboard. It is entirely separate from the RS256 signing keys that protect the `config.json` artifact delivered to SDK clients. Those keys are generated inside the admin, encrypted at rest, and never exposed through the auth layer. See [Signing keys & security operations](key-management.md) for operations and the [Security model](../../concepts/security-model.md) for the theory.
+Generate the secret with `openssl rand -hex 32`. Changing it signs everyone out.
 
 ## Next steps
 
-- [Production deployment](production-deployment.md): reverse proxy, TLS, and network isolation for proxy mode
-- [Signing keys & security operations](key-management.md): artifact signing keys and rotation
+- [Production Deployment](production-deployment.md): TLS, reverse proxies and network isolation
+- [Signing Keys & Security Operations](key-management.md): the keys that sign your configs

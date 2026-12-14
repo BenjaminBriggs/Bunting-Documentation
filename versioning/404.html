@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page not found · Bunting</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // The site is versioned (/latest/, /dev/, /1.0/...). Send unversioned paths,
+    // such as links made before versioning, to the same page of the latest release.
+    (function () {
+      var base = "/Bunting-Documentation/";
+      var path = window.location.pathname;
+      if (path.indexOf(base) !== 0) return;
+      var rest = path.slice(base.length);
+      var first = rest.split("/")[0];
+      if (/^(latest|dev|\d+\.\d+)$/.test(first)) return;
+      window.location.replace(base + "latest/" + rest + window.location.search + window.location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Page not found</h1>
+    <p>This page doesn't exist. Go to the <a href="/Bunting-Documentation/latest/">Bunting documentation</a>.</p>
+  </main>
+</body>
+</html>
