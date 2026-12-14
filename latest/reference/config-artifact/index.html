@@ -1,0 +1,4058 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Self-hosted feature flags for Apple and Android apps">
+      
+      
+      
+        <link rel="canonical" href="https://benjaminbriggs.github.io/Bunting-Documentation/latest/reference/config-artifact/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../config-fingerprint/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Config Artifact (config.json) - Bunting</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#config-artifact-configjson" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  You're reading docs for a version other than the latest release.
+  <a href="../../..">
+    <strong>Go to the latest release's docs.</strong>
+  </a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Bunting" class="md-header__button md-logo" aria-label="Bunting" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bunting
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Config Artifact (config.json)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/BenjaminBriggs/Bunting-Admin" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BenjaminBriggs/Bunting-Admin
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dashboard/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Using the Dashboard
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developers/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Developer Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developers/admin/local-development/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Operating the Admin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Bunting" class="md-nav__button md-logo" aria-label="Bunting" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    Bunting
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BenjaminBriggs/Bunting-Admin" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BenjaminBriggs/Bunting-Admin
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/deploy-admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy the Admin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/swift-quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/android-quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../dashboard/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the Dashboard
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Using the Dashboard
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/create-a-flag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a Feature Flag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/kill-switch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Turn a Feature On or Off
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/ab-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run an A/B Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/gradual-rollout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a Gradual Rollout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publish Your Changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Understand Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift SDK
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift SDK
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation & Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/reading-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading Flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/codegen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typed Accessors & Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overrides, Debug UI & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events, Identity & Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android SDK
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Android SDK
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation & Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/reading-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading Flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/codegen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typed Accessors & Gradle Plugin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overrides & Debug UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events, Identity & Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/differences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Differences from the Swift SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating the Admin
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operating the Admin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/local-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/production-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/authentication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication & Access Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/key-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signing Keys & Security Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/flags-and-variants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flags, Variants & Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/bucketing-and-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bucketing & Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/security-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/design-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Artifact (config.json)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Artifact (config.json)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#location-and-signature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Location and signature
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fetch-and-cache-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fetch and cache semantics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-level-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top-level structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keys
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variants">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conditional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        conditional
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rollout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rollout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-admin-emits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the admin emits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conditions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#version-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-number-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build number conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-attribute-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Custom attribute conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#context-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rollouts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bucketing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bucketing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flag-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flag evaluation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decoding-rules-v1-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decoding rules (v1 contract)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decoding rules (v1 contract)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tolerance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#header-and-schema-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Header and schema version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#typed-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Typed values
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-admin-refuses-to-publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the admin refuses to publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#complete-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Complete example
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-fingerprint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../contributing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/writing-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/codebase-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codebase Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/changing-the-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the Wire Contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing Bunting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#location-and-signature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Location and signature
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fetch-and-cache-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fetch and cache semantics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-level-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top-level structure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keys
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Variants">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#conditional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        conditional
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rollout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        rollout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-admin-emits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the admin emits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conditions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#version-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-number-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build number conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-attribute-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Custom attribute conditions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#context-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rollouts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bucketing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bucketing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flag-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flag evaluation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decoding-rules-v1-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decoding rules (v1 contract)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decoding rules (v1 contract)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tolerance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tolerance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#header-and-schema-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Header and schema version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#typed-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Typed values
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-admin-refuses-to-publish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the admin refuses to publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-limitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known limitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#complete-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Complete example
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/BenjaminBriggs/Bunting-Documentation/edit/main/docs/reference/config-artifact.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="config-artifact-configjson">Config Artifact (config.json)<a class="headerlink" href="#config-artifact-configjson" title="Permanent link">&para;</a></h1>
+<p>The config artifact is a single static JSON file that holds every flag, test and rollout for one app in all three environments. The admin publishes it to object storage behind a CDN together with a detached JWS signature; the SDKs fetch it, verify the signature offline, decode it and evaluate every flag locally. This page is the wire contract shared by the admin and both SDKs.</p>
+<p>The contract is defined by code, and this page describes that code:</p>
+<ul>
+<li>The admin's reference decoder, <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/artifact-decoder.ts"><code>src/lib/artifact-decoder.ts</code></a>, defines how an artifact decodes.</li>
+<li>The admin's generator, <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/config-generator.ts"><code>src/lib/config-generator.ts</code></a>, defines what the admin publishes.</li>
+<li>The SDK evaluators (<a href="https://github.com/BenjaminBriggs/Bunting-Swift/blob/main/Sources/Bunting/Evaluation/FlagEvaluator.swift">Swift</a>, <a href="https://github.com/BenjaminBriggs/Bunting-Android/blob/main/bunting/src/main/kotlin/com/bunting/evaluation/FlagEvaluator.kt">Android</a>) define how conditions and variants evaluate.</li>
+<li>The conformance bundle in <a href="https://github.com/BenjaminBriggs/Bunting-Admin/tree/main/conformance"><code>conformance/</code></a> pins all of it; the bundle version each release is certified against is on the <a href="../compatibility/">Compatibility</a> page.</li>
+</ul>
+<p>For the reasoning behind the design see <a href="../../concepts/bucketing-and-evaluation/">Bucketing &amp; Evaluation</a>, <a href="../../concepts/flags-and-variants/">Flags, Variants &amp; Environments</a> and <a href="../../concepts/design-decisions/">Design Decisions</a>. To change anything on this page, follow <a href="../../contributing/changing-the-contract/">Changing the Wire Contract</a>.</p>
+<h2 id="location-and-signature">Location and signature<a class="headerlink" href="#location-and-signature" title="Permanent link">&para;</a></h2>
+<p>The admin writes three objects per app to its S3 bucket, under a prefix equal to the app identifier. When each is written and its cache headers are in <a href="../../developers/admin/production-deployment/#object-storage-s3">Object storage</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;app_identifier&gt;/config.json</code></td>
+<td>The live artifact</td>
+</tr>
+<tr>
+<td><code>&lt;app_identifier&gt;/config.json.sig</code></td>
+<td>The compact detached JWS over the exact bytes of <code>config.json</code> (<code>text/plain</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;app_identifier&gt;/config-&lt;config_version&gt;.json</code></td>
+<td>Immutable archive of each published version except the app's initial empty config, byte-identical to that publish's <code>config.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>SDKs fetch the <code>endpoint_url</code> from their bootstrap document, which points at the exact <code>config.json</code> object (normally <code>https://&lt;cdn-host&gt;/&lt;app_identifier&gt;/config.json</code>). The bootstrap's <code>endpoint_url</code> must end with <code>config.json</code>; the conformance <code>bootstrap</code> set pins that rule and the Android SDK enforces it when loading the bootstrap.</p>
+<p><strong>Signature.</strong> The signature is an RS256 detached JWS with an unencoded payload (RFC 7797): the compact form is <code>&lt;protected header&gt;..&lt;signature&gt;</code>, and the signing input is the base64url protected header, a <code>.</code>, then the raw bytes of <code>config.json</code> exactly as uploaded. The header carries <code>alg</code>, <code>kid</code>, <code>b64: false</code> and <code>crit: ["b64"]</code>. The <a href="../../concepts/security-model/">Security Model</a> covers the header checks, key lookup and verification steps.</p>
+<p>On a <code>200</code> response the SDKs look for the signature in this order:</p>
+<ol>
+<li>The <code>x-bunting-signature</code> response header on the <code>config.json</code> response. The admin never sets this header; a CDN can inject it to save one request.</li>
+<li>The sibling object at <code>&lt;endpoint_url&gt;.sig</code>, which must return <code>200</code>. Surrounding whitespace is trimmed.</li>
+</ol>
+<p>If neither yields a signature, the fetch fails verification.</p>
+<p><strong>Publish order.</strong> The admin uploads <code>config.json.sig</code> first and <code>config.json</code> second, so a reader that sees the new <code>config.json</code> can already fetch its signature. If the publish fails after the signature upload but before <code>config.json</code> lands, the admin deletes the signature object. The new signature had already replaced the previous one, so the live <code>config.json</code> has no signature until the next successful publish: SDKs that download it in full fail verification and keep their current config. Publish again to fix it. The archive is written last and is best effort: a failed archive write does not fail the publish. The admin also attaches S3 object metadata (<code>x-bunting-key-id</code>, <code>x-bunting-algorithm</code>, <code>x-bunting-version</code>) to <code>config.json</code> and the archive; SDKs ignore it.</p>
+<p><strong>The archive.</strong> Nothing in an SDK fetches the archive, and it has no signature object of its own. The admin reads it to <a href="../config-fingerprint/">decode config fingerprints</a> for past versions.</p>
+<p><strong>Bytes.</strong> The admin serializes the artifact once, as UTF-8 JSON indented with two spaces, and signs and uploads those exact bytes. Consumers must not depend on whitespace or key order, and must verify the signature over the bytes they received, never over a re-serialization.</p>
+<h2 id="fetch-and-cache-semantics">Fetch and cache semantics<a class="headerlink" href="#fetch-and-cache-semantics" title="Permanent link">&para;</a></h2>
+<p>Both SDKs implement the same fetch policy (<a href="https://github.com/BenjaminBriggs/Bunting-Swift/blob/main/Sources/Bunting/Storage/ConfigStore.swift">Swift <code>ConfigStore</code></a>, <a href="https://github.com/BenjaminBriggs/Bunting-Android/blob/main/bunting/src/main/kotlin/com/bunting/storage/ConfigStore.kt">Android <code>ConfigStore</code></a>). The two inputs come from the bootstrap document's <code>fetch_policy</code> (see the installation guides for <a href="../../developers/swift/installation/">Swift</a> and <a href="../../developers/android/installation/">Android</a>); a new app's fetch policy is <code>min_interval_seconds: 21600</code> (6 hours) and <code>hard_ttl_days: 7</code> by default. You can change both under <strong>Settings</strong>, or set them at creation with <a href="../admin-api/#post-apiapps"><code>POST /api/apps</code></a>. A change reaches only app builds made with a freshly downloaded bootstrap file.</p>
+<p><strong>Settings</strong> accepts 0.5 to 24 hours between fetches and 1 to 365 days between unconditional downloads. The API (<code>POST /api/apps</code>, <code>PUT /api/apps/{id}</code>) doesn't check those bounds.</p>
+<p><strong>Minimum interval.</strong> A refresh that starts less than <code>min_interval_seconds</code> after the previous fetch attempt does nothing. Every attempt counts, including failed ones. The SDKs save the attempt time to disk with the cache metadata after a successful download or a downloaded artifact they rejected, so in those cases the limit also holds across a relaunch, provided a valid cached config loads at launch (the saved time is read with it).</p>
+<p><strong>Conditional requests.</strong> After a successful <code>200</code>, the SDK stores the response's <code>ETag</code> and <code>Last-Modified</code> headers and sends them back as <code>If-None-Match</code> and <code>If-Modified-Since</code> on the next fetch. The CDN must pass the ETag through unchanged. A <code>304 Not Modified</code> counts as a successful fetch: the active config is current. Any status other than <code>200</code> or <code>304</code> is a failed fetch.</p>
+<p><strong>On a <code>200</code>.</strong> The SDK verifies the signature, then decodes the artifact, then writes the signature and then the config to its cache with atomic writes, then activates the new config. A verification failure or a <a href="#header-and-schema-version">rejected header</a> leaves the active config and the on-disk cache untouched.</p>
+<p><strong>Hard TTL.</strong> If at least <code>hard_ttl_days</code> have passed since the last successful full download (or no download has been recorded yet), the next fetch that the minimum interval allows omits <code>If-None-Match</code> and <code>If-Modified-Since</code>. The SDK then downloads and re-verifies the whole artifact even if the CDN would have answered <code>304</code>. The Swift SDK counts whole days in the device's calendar, which can differ from 24-hour periods around daylight-saving changes; the Android SDK counts elapsed 24-hour periods. The Android SDK also restarts the count when a forced download returns an artifact it rejects; the Swift SDK doesn't.</p>
+<div class="admonition note">
+<p class="admonition-title">The hard TTL does not expire the cache</p>
+<p>The hard TTL only turns the next allowed fetch into an unconditional one. It never discards or distrusts the cached config. If fetches keep failing, the SDK keeps serving its last verified config indefinitely.</p>
+</div>
+<p><strong>At launch.</strong> The SDK loads its cached artifact and re-verifies the cached signature over the cached bytes. A cache that has no signature, fails verification or is rejected by the decoder is deleted, and the SDK falls back to the bundled seed (which is not signature-checked at runtime). The full fallback order is in the <a href="../../concepts/security-model/">Security Model</a>.</p>
+<h2 id="top-level-structure">Top-level structure<a class="headerlink" href="#top-level-structure" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"config_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-23.3"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"published_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-23T10:44:04.796Z"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"app_identifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.example.myapp"</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">"flags"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">"tests"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="nt">"rollouts"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Decoders require</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema_version</code></td>
+<td>number</td>
+<td>Yes, equal to <code>1</code></td>
+<td>Wire-format version. See <a href="#header-and-schema-version">Header and schema version</a>.</td>
+</tr>
+<tr>
+<td><code>config_version</code></td>
+<td>string</td>
+<td>Yes, non-empty</td>
+<td>Publish identifier <code>YYYY-MM-DD.N</code>.</td>
+</tr>
+<tr>
+<td><code>published_at</code></td>
+<td>string</td>
+<td>Yes, a UTC instant in the <a href="#typed-values"><code>date</code> wire format</a></td>
+<td>When the admin published this artifact. The admin writes <code>Date#toISOString()</code> output, for example <code>2026-09-23T10:44:04.796Z</code>.</td>
+</tr>
+<tr>
+<td><code>app_identifier</code></td>
+<td>string</td>
+<td>Yes, any string</td>
+<td>The user-defined app identifier, independent of bundle ID or package name. SDKs do not compare it with anything; see <a href="#known-limitations">Known limitations</a>.</td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>object</td>
+<td>Yes</td>
+<td>Flag definitions keyed by flag key.</td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>object</td>
+<td>No: absent or <code>null</code> means none</td>
+<td>A/B test definitions keyed by test key.</td>
+</tr>
+<tr>
+<td><code>rollouts</code></td>
+<td>object</td>
+<td>No: absent or <code>null</code> means none</td>
+<td>Rollout definitions keyed by rollout key.</td>
+</tr>
+</tbody>
+</table>
+<p>The admin always writes all seven fields, including empty <code>tests</code> and <code>rollouts</code> objects.</p>
+<p><strong><code>config_version</code>.</strong> The admin allocates the version at publish time: the UTC date of the publish, a dot, then a per-app sequence number that starts at 1 each UTC day. Allocation is serialized per app, and a publish that fails before <code>config.json</code> is uploaded releases its number. Versions do not sort as strings once <code>N</code> reaches 10 (<code>2026-09-23.10</code> sorts before <code>2026-09-23.9</code>); compare the date, then <code>N</code> as a number. SDKs never compare versions. The version also prefixes <a href="../config-fingerprint/">config fingerprints</a> and names the archive object.</p>
+<h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
+<p>Decoders accept any string as a flag, test or rollout key. The admin enforces a stricter rule before it publishes, for flag keys and test and rollout keys alike:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>^[a-z][a-z0-9_]*(?:/[a-z][a-z0-9_]*)*$
+</code></pre></div>
+<ul>
+<li>Lowercase ASCII letters, digits and underscores, in one or more <code>/</code>-separated segments.</li>
+<li>Each segment starts with a letter.</li>
+<li>The key does not end with an underscore.</li>
+<li>2 to 64 characters in total, including any <code>/</code> separators.</li>
+</ul>
+<p>Examples: <code>new_picker_enabled</code>, <code>store/use_new_paywall_design</code>, <code>checkout/v2_button_title</code>, <code>button_color_test</code>.</p>
+<p>The <code>/</code> separator creates namespaces for the generated accessors; see the codegen guides for <a href="../../developers/swift/codegen/">Swift</a> and <a href="../../developers/android/codegen/">Android</a>.</p>
+<h2 id="flags">Flags<a class="headerlink" href="#flags" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">"flags"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"store/use_new_paywall_design"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bool"</span><span class="p">,</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enables the new paywall UI"</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="nt">"development"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="nt">"beta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">"production"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rollout"</span><span class="p">,</span><span class="w"> </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"rollout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"paywall_rollout"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="p">]</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>Yes</td>
+<td>One of <code>bool</code>, <code>string</code>, <code>int</code>, <code>double</code>, <code>date</code>, <code>json</code>. Every value in the flag decodes by this type; see <a href="#typed-values">Typed values</a>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>No</td>
+<td>A string. The admin always writes it, as an empty string when the flag has none.</td>
+</tr>
+<tr>
+<td><code>deprecated</code></td>
+<td>No</td>
+<td>Only the JSON value <code>true</code> counts. The admin writes it for archived flags, which stay in the artifact so shipped apps keep resolving them. SDK codegen marks the accessor deprecated, and the SDKs fire <code>didReadDeprecatedFlag</code> on first read.</td>
+</tr>
+<tr>
+<td><code>development</code>, <code>beta</code>, <code>production</code></td>
+<td>Yes</td>
+<td>One environment object each. An SDK uses only the object for the environment it was configured with.</td>
+</tr>
+</tbody>
+</table>
+<p>Each environment object:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code></td>
+<td>Yes</td>
+<td>The value returned when no variant matches. Must be valid for the flag's type; <code>null</code> is never valid.</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>No</td>
+<td>An array of <a href="#variants">variants</a>. Absent or <code>null</code> means none.</td>
+</tr>
+</tbody>
+</table>
+<p>How each type surfaces in the SDKs is covered in <a href="../../concepts/flags-and-variants/#flag-types">Flags, Variants &amp; Environments</a>.</p>
+<h2 id="variants">Variants<a class="headerlink" href="#variants" title="Permanent link">&para;</a></h2>
+<p>Every variant has a <code>type</code> and an integer <code>order</code>. Variants are evaluated in ascending <code>order</code>, and the first one that matches supplies the flag's value. Variants with the same <code>order</code> keep their array order.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only conditional variants have conditions</p>
+<p>A <code>conditions</code> key on a <code>test</code> or <code>rollout</code> variant is not part of the contract: decoders ignore it, so it restricts nothing. To limit who enters a test or rollout, put the conditions on the <a href="#tests">test</a> or <a href="#rollouts">rollout</a> definition, or place a <code>conditional</code> variant with a lower <code>order</code> in front of it.</p>
+</div>
+<h3 id="conditional">conditional<a class="headerlink" href="#conditional" title="Permanent link">&para;</a></h3>
+<p>Matches when every condition in <code>conditions</code> matches. A <code>conditional</code> variant with no <code>conditions</code> key (or <code>null</code>) matches every user.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"conditional"</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"region"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"in"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"GB"</span><span class="p">,</span><span class="w"> </span><span class="s2">"IE"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td>Yes</td>
+<td>The value served on a match, valid for the flag's type.</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>No</td>
+<td>An array of <a href="#conditions">conditions</a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test">test<a class="headerlink" href="#test" title="Permanent link">&para;</a></h3>
+<p>Serves a per-group value from a named <a href="#tests">test</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"test"</span><span class="p">,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">"test"</span><span class="p">:</span><span class="w"> </span><span class="s2">"button_color_test"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"control"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"blue_theme"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test</code></td>
+<td>Yes</td>
+<td>Key of an entry in <code>tests</code>.</td>
+</tr>
+<tr>
+<td><code>values</code></td>
+<td>Yes</td>
+<td>An object mapping group names to values, each valid for the flag's type. A group missing from <code>values</code> serves nothing. Keys that name no group are otherwise ignored, but their values are still type-checked: an invalid one makes the whole variant a placeholder that never matches.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rollout">rollout<a class="headerlink" href="#rollout" title="Permanent link">&para;</a></h3>
+<p>Serves <code>value</code> to users whose bucket falls inside a named <a href="#rollouts">rollout</a>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rollout"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"rollout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gradual_enable"</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rollout</code></td>
+<td>Yes</td>
+<td>Key of an entry in <code>rollouts</code>.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>Yes</td>
+<td>The value served to users inside the rollout, valid for the flag's type.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-the-admin-emits">What the admin emits<a class="headerlink" href="#what-the-admin-emits" title="Permanent link">&para;</a></h3>
+<p>For each flag and environment, the admin writes the flag's conditional variants first, with their stored <code>order</code> values (the dashboard has no control for changing them). It then appends one variant per test or rollout the flag is assigned to, in test or rollout key order, each with an <code>order</code> 10 above the highest so far. A test variant is written only for environments where at least one group has a value, and its <code>values</code> holds only the groups that have one. Archived tests and rollouts, and their variants, are left out.</p>
+<h2 id="conditions">Conditions<a class="headerlink" href="#conditions" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"os_version"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"greater_than_or_equal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"18.0"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>A condition has a <code>type</code>, an <code>operator</code> and <code>values</code>, an array of strings. Conditions appear in <code>conditional</code> variants and as entry conditions on tests and rollouts.</p>
+<p><strong>Conditions are AND-only.</strong> A variant, test or rollout matches only if every one of its conditions matches, and an empty list matches. There is no OR within a list; express OR as separate variants.</p>
+<p>A condition whose type or operator a decoder doesn't recognize, or whose <code>values</code> are not all strings, never matches (see <a href="#decoding-rules-v1-contract">Decoding rules</a>). So does a recognized operator used with a type it doesn't apply to, such as <code>in</code> on <code>os_version</code> or <code>custom</code> on <code>platform</code>. That one is decided at evaluation, not by the decoder, and the admin doesn't refuse it at publish. <code>custom_attribute</code> conditions accept any recognized operator (see <a href="#custom-attribute-conditions">Custom attribute conditions</a>).</p>
+<p>The admin's condition editor keeps a client-side <code>id</code> on each condition; the generator strips it, so <code>id</code> never appears in the artifact.</p>
+<h3 id="version-conditions">Version conditions<a class="headerlink" href="#version-conditions" title="Permanent link">&para;</a></h3>
+<p>Types <code>os_version</code> and <code>app_version</code>. The SDKs compare versions numerically, segment by segment:</p>
+<ol>
+<li>Each version string becomes the list of its digit runs, so every non-digit character acts as a separator. <code>18.5.0</code> is <code>[18, 5, 0]</code>, <code>2.0</code> is <code>[2, 0]</code> and <code>1.2.3-beta4</code> is <code>[1, 2, 3, 4]</code>. A string with no digits is the empty list.</li>
+<li>Two lists compare element by element; missing elements count as 0. So <code>2.0</code> equals <code>2.0.0</code>, and <code>10.0</code> is greater than <code>9.9</code>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Matches when the device's version is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>Equal to <code>values[0]</code></td>
+</tr>
+<tr>
+<td><code>does_not_equals</code></td>
+<td>Not equal to <code>values[0]</code></td>
+</tr>
+<tr>
+<td><code>greater_than</code></td>
+<td>Greater than <code>values[0]</code></td>
+</tr>
+<tr>
+<td><code>greater_than_or_equal</code></td>
+<td>Greater than or equal to <code>values[0]</code></td>
+</tr>
+<tr>
+<td><code>less_than</code></td>
+<td>Less than <code>values[0]</code></td>
+</tr>
+<tr>
+<td><code>less_than_or_equal</code></td>
+<td>Less than or equal to <code>values[0]</code></td>
+</tr>
+<tr>
+<td><code>between</code></td>
+<td>From <code>values[0]</code> to <code>values[1]</code>, inclusive. Requires exactly two values; any other count never matches.</td>
+</tr>
+</tbody>
+</table>
+<p>Values after the first are ignored by the single-value operators. A missing <code>values[0]</code> compares as the empty list, that is as <code>0</code>.</p>
+<h3 id="build-number-conditions">Build number conditions<a class="headerlink" href="#build-number-conditions" title="Permanent link">&para;</a></h3>
+<p>Type <code>build_number</code> takes the same seven operators, but compares integers. The SDKs parse the device's build number as an integer and each target value as an integer.</p>
+<ul>
+<li>A target value that is not an integer makes the condition never match, for every operator.</li>
+<li><code>between</code> requires exactly two values, both integers, and is inclusive.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Non-integer build numbers compare as 0</p>
+<p>A device build number that is not a plain integer is treated as <code>0</code>. iOS allows dotted <code>CFBundleVersion</code> values such as <code>1.2.3</code>, so on those apps every <code>build_number</code> condition compares <code>0</code> against its target. On Android, a <code>versionCode</code> above 2147483647 is also treated as <code>0</code>. This is current behavior and may change in a later contract revision.</p>
+</div>
+<h3 id="list-conditions">List conditions<a class="headerlink" href="#list-conditions" title="Permanent link">&para;</a></h3>
+<p>Types <code>platform</code>, <code>device_class</code>, <code>device_model</code>, <code>region</code> and <code>language</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Matches when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>in</code></td>
+<td>The device's value is exactly equal to one of <code>values</code></td>
+</tr>
+<tr>
+<td><code>not_in</code></td>
+<td>The device's value is equal to none of <code>values</code></td>
+</tr>
+</tbody>
+</table>
+<p>Matching is exact and case-sensitive. If the device has no value for <code>device_class</code> or <code>region</code>, both <code>in</code> and <code>not_in</code> fail.</p>
+<p><code>platform</code> values are <code>ios</code>, <code>android</code>, <code>macos</code>, <code>watchos</code>, <code>tvos</code>, <code>visionos</code> and <code>web</code>. <code>device_class</code> values are <code>phone</code>, <code>tablet</code>, <code>desktop</code>, <code>tv</code>, <code>watch</code> and <code>headset</code>. The two are independent axes: an iPad is <code>platform: ios</code> with <code>device_class: tablet</code>, and there is no <code>ipados</code> platform. The admin refuses to publish any other <code>platform</code> or <code>device_class</code> value. Its rule builder also offers the group tokens <code>everything</code> and <code>all_apple</code>; the generator expands them to concrete platforms (<code>everything</code> to all seven, <code>all_apple</code> to <code>ios</code>, <code>macos</code>, <code>watchos</code>, <code>tvos</code> and <code>visionos</code>), so tokens never reach the artifact.</p>
+<h3 id="custom-attribute-conditions">Custom attribute conditions<a class="headerlink" href="#custom-attribute-conditions" title="Permanent link">&para;</a></h3>
+<p>Type <code>custom_attribute</code>. <code>values[0]</code> names the attribute; a condition with no values never matches. The admin always writes the operator <code>custom</code>. The SDKs require the operator to be one they recognize, but otherwise don't consult it.</p>
+<ul>
+<li><strong>Reserved attributes</strong> are populated by the SDK, not the app. The only reserved name is <code>manufacturer</code>. The condition matches when the device's manufacturer is one of <code>values[1]</code> onward. If the SDK has no manufacturer value, the condition fails; the app's resolver is never asked.</li>
+<li><strong>Any other name</strong> is passed to the custom-attribute resolver the app registered at configure time, which returns true or false. <code>values[1]</code> onward are ignored. Without a resolver the condition fails.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom_attribute"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"manufacturer"</span><span class="p">,</span><span class="w"> </span><span class="s2">"samsung"</span><span class="p">,</span><span class="w"> </span><span class="s2">"google"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<h3 id="context-values">Context values<a class="headerlink" href="#context-values" title="Permanent link">&para;</a></h3>
+<p>What each SDK compares conditions against, unless the app supplies its own evaluation context:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Swift SDK</th>
+<th>Android SDK</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>platform</code></td>
+<td><code>ios</code> (including Mac Catalyst), <code>macos</code>, <code>watchos</code>, <code>tvos</code>, <code>visionos</code></td>
+<td><code>android</code></td>
+</tr>
+<tr>
+<td><code>device_class</code></td>
+<td><code>phone</code>, <code>tablet</code>, <code>desktop</code> (Mac and Mac Catalyst), <code>tv</code>, <code>watch</code>, <code>headset</code>; none for an unrecognized iOS interface idiom</td>
+<td><code>tv</code> in television UI mode, <code>tablet</code> at a smallest screen width of 600dp or more, otherwise <code>phone</code></td>
+</tr>
+<tr>
+<td><code>os_version</code></td>
+<td><code>major.minor.patch</code> from <code>ProcessInfo.operatingSystemVersion</code>, for example <code>18.5.0</code></td>
+<td><code>Build.VERSION.RELEASE</code> normalized to <code>major.minor.patch</code>, for example <code>15.0.0</code></td>
+</tr>
+<tr>
+<td><code>app_version</code></td>
+<td><code>CFBundleShortVersionString</code></td>
+<td><code>versionName</code></td>
+</tr>
+<tr>
+<td><code>build_number</code></td>
+<td><code>CFBundleVersion</code></td>
+<td><code>versionCode</code> (<code>longVersionCode</code> on API 28 and later)</td>
+</tr>
+<tr>
+<td><code>device_model</code></td>
+<td>The generic model name: <code>UIDevice.model</code> (<code>iPhone</code>, <code>iPad</code>), <code>Mac</code>, <code>Apple Vision Pro</code>, or the watch's model name</td>
+<td><code>Build.MODEL</code></td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td>The locale's region code, for example <code>US</code>; none if unset</td>
+<td>The default locale's country, uppercased; none if empty</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>The locale's language code, for example <code>en</code>; <code>en</code> if unavailable</td>
+<td>The default locale's language, lowercased</td>
+</tr>
+<tr>
+<td><code>manufacturer</code> (reserved)</td>
+<td><code>apple</code></td>
+<td><code>Build.MANUFACTURER</code>, lowercased</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">"tests"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"button_color_test"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Button color experiment"</span><span class="p">,</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Compare red vs blue CTA"</span><span class="p">,</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"test"</span><span class="p">,</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="nt">"salt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"btn_color_v1"</span><span class="p">,</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="nt">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"control"</span><span class="p">,</span><span class="w"> </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"blue_theme"</span><span class="p">,</span><span class="w"> </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="p">]</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>salt</code></td>
+<td>Yes</td>
+<td>The <a href="#bucketing">bucketing</a> salt. A test without a string salt is dropped.</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>No</td>
+<td>Entry conditions; only users matching all of them are in the test. Absent or <code>null</code> means none.</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>No</td>
+<td>An ordered array of <code>{ "name", "percentage" }</code>. Absent or <code>null</code> makes a test with no groups, whose variants never match.</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>description</code></td>
+<td>No</td>
+<td>Display text. Decoders fall back to the key for a missing <code>name</code>.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>No</td>
+<td>The admin writes <code>"test"</code>; decoders ignore it.</td>
+</tr>
+</tbody>
+</table>
+<p>Group names must be non-empty and unique, and each percentage must be an integer from 0 to 100, with the percentages summing to 100 or less. A test that breaks any of these rules is dropped, and every variant that references it never matches.</p>
+<p><strong>Group order is bucket order.</strong> Users are assigned by walking <code>groups</code> in array order and accumulating percentages: with groups of 30 and 30, buckets 1 to 30 are the first group, 31 to 60 the second, and 61 to 100 are in no group. Percentages are shares of the users who pass the test's conditions. The admin stores a position for each group and emits groups in that order, so renaming a group never moves users between groups; new groups are appended after the existing ones. Changing a percentage, or removing a group, shifts the ranges of every later group.</p>
+<p><strong>Salts are immutable.</strong> Changing a published salt reassigns every user. The admin generates salts randomly when a test or rollout is created.</p>
+<h2 id="rollouts">Rollouts<a class="headerlink" href="#rollouts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">"rollouts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"gradual_enable"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Gradual enable"</span><span class="p">,</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enable for 25% of users"</span><span class="p">,</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rollout"</span><span class="p">,</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nt">"salt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rollout-salt-v1"</span><span class="p">,</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>salt</code></td>
+<td>Yes</td>
+<td>The <a href="#bucketing">bucketing</a> salt. A rollout without a string salt is dropped.</td>
+</tr>
+<tr>
+<td><code>percentage</code></td>
+<td>Yes</td>
+<td>An integer from 0 to 100. Users whose bucket is less than or equal to it are in the rollout. Any other value drops the rollout.</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>No</td>
+<td>Entry conditions, as for tests.</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>description</code>, <code>type</code></td>
+<td>No</td>
+<td>As for tests; the admin writes <code>"type": "rollout"</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Because membership is <code>bucket &lt;= percentage</code>, raising the percentage only adds users and lowering it only removes them. 0 includes nobody and 100 includes everyone who passes the conditions.</p>
+<h2 id="bucketing">Bucketing<a class="headerlink" href="#bucketing" title="Permanent link">&para;</a></h2>
+<p>Tests and rollouts place each device in a bucket from 1 to 100:</p>
+<ol>
+<li>Build the input string <code>&lt;salt&gt;:&lt;UUID&gt;</code>: the salt, a colon, then the device's local identifier in canonical uppercase 8-4-4-4-12 form, for example <code>salt-alpha:AAAAAAAA-0000-4000-8000-000000000001</code>.</li>
+<li>Encode it as UTF-8 and compute its SHA-256 digest.</li>
+<li>Read the first 8 bytes of the digest as an unsigned big-endian 64-bit integer.</li>
+<li>The bucket is that integer modulo 100, plus 1.</li>
+</ol>
+<p>For the example input, the first 8 digest bytes are <code>c2b6b7b786f87f1c</code>, which is 14030603687990689564; modulo 100 that is 64, so the bucket is 65. This is the first case in the conformance <code>bucketing</code> set.</p>
+<div class="admonition warning">
+<p class="admonition-title">Uppercase the UUID</p>
+<p>Both SDKs hash the uppercase form: the Swift SDK uses <code>UUID.uuidString</code>, and the Android SDK uppercases Java's lowercase <code>UUID.toString()</code>. The admin's <code>bucketFor</code> hashes its input verbatim, so any other implementation must uppercase the UUID first. The lowercase input <code>salt-alpha:aaaaaaaa-0000-4000-8000-000000000001</code> lands in bucket 9, not 65.</p>
+</div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Swift</label><label for="__tabbed_1_2">Kotlin</label><label for="__tabbed_1_3">TypeScript</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1">// Sources/Bunting/Evaluation/Bucketing.swift</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kd">let</span><span class="w"> </span><span class="nv">input</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">"</span><span class="si">\(</span><span class="n">salt</span><span class="si">)</span><span class="s">:</span><span class="si">\(</span><span class="n">localID</span><span class="p">.</span><span class="n">uuidString</span><span class="si">)</span><span class="s">"</span><span class="w">  </span><span class="c1">// uuidString is uppercase</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kd">let</span><span class="w"> </span><span class="nv">digest</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">SHA256</span><span class="p">.</span><span class="n">hash</span><span class="p">(</span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="n">Data</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="n">utf8</span><span class="p">))</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="kd">var</span><span class="w"> </span><span class="nv">value</span><span class="p">:</span><span class="w"> </span><span class="nb">UInt64</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">0</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">for</span><span class="w"> </span><span class="n">byte</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">digest</span><span class="p">.</span><span class="kr">prefix</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="nb">UInt64</span><span class="p">(</span><span class="n">byte</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="k">return</span><span class="w"> </span><span class="nb">Int</span><span class="p">((</span><span class="n">value</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// bunting/src/main/kotlin/com/bunting/evaluation/Bucketing.kt</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kd">val</span><span class="w"> </span><span class="nv">input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"</span><span class="si">$</span><span class="n">salt</span><span class="s">:</span><span class="si">${</span><span class="n">localId</span><span class="p">.</span><span class="na">toString</span><span class="p">().</span><span class="na">uppercase</span><span class="p">()</span><span class="si">}</span><span class="s">"</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="kd">val</span><span class="w"> </span><span class="nv">digest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MessageDigest</span><span class="p">.</span><span class="na">getInstance</span><span class="p">(</span><span class="s">"SHA-256"</span><span class="p">).</span><span class="na">digest</span><span class="p">(</span><span class="n">input</span><span class="p">.</span><span class="na">toByteArray</span><span class="p">(</span><span class="n">Charsets</span><span class="p">.</span><span class="na">UTF_8</span><span class="p">))</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="kd">var</span><span class="w"> </span><span class="nv">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">0L</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="n">until</span><span class="w"> </span><span class="m">8</span><span class="p">)</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="w"> </span><span class="n">shl</span><span class="w"> </span><span class="m">8</span><span class="p">)</span><span class="w"> </span><span class="n">or</span><span class="w"> </span><span class="p">(</span><span class="n">digest</span><span class="o">[</span><span class="n">i</span><span class="o">]</span><span class="p">.</span><span class="na">toLong</span><span class="p">()</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="m">0</span><span class="n">xFF</span><span class="p">)</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="p">.</span><span class="na">toULong</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="m">100</span><span class="n">UL</span><span class="p">).</span><span class="na">toInt</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="m">1</span><span class="w">  </span><span class="c1">// unsigned: a signed Long % 100 can go negative</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1">// src/lib/bucketing.ts (pass the UUID already uppercased)</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">hash</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">createHash</span><span class="p">(</span><span class="s1">'sha256'</span><span class="p">).</span><span class="nx">update</span><span class="p">(</span><span class="sb">`</span><span class="si">${</span><span class="nx">salt</span><span class="si">}</span><span class="sb">:</span><span class="si">${</span><span class="nx">localId</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span><span class="w"> </span><span class="s1">'utf8'</span><span class="p">).</span><span class="nx">digest</span><span class="p">(</span><span class="s1">'hex'</span><span class="p">);</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="kd">const</span><span class="w"> </span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">BigInt</span><span class="p">(</span><span class="sb">`0x</span><span class="si">${</span><span class="nx">hash</span><span class="p">.</span><span class="nx">substring</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">16</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="k">return</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">value</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100n</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>A test assigns the first group whose cumulative percentage is greater than or equal to the bucket; a bucket past the total is in no group. A rollout includes the device when the bucket is less than or equal to its percentage. Buckets depend only on the salt and the identifier, never on conditions. How the SDKs create and store the identifier is covered in the advanced guides for <a href="../../developers/swift/advanced/">Swift</a> and <a href="../../developers/android/advanced/">Android</a>.</p>
+<h2 id="flag-evaluation">Flag evaluation<a class="headerlink" href="#flag-evaluation" title="Permanent link">&para;</a></h2>
+<p>Given a decoded artifact, the configured environment, the device context and the local identifier, an SDK resolves a flag as follows:</p>
+<ol>
+<li>Take the flag's environment object for the configured environment.</li>
+<li>Sort its variants by <code>order</code>, ascending.</li>
+<li>For each variant in turn:<ul>
+<li><strong>Unrecognized placeholder</strong> (see <a href="#decoding-rules-v1-contract">Decoding rules</a>): skip it.</li>
+<li><strong><code>conditional</code></strong>: if every condition matches, return <code>value</code>.</li>
+<li><strong><code>test</code></strong>: skip the variant if the test is missing, the test's conditions don't all match, or the test has no groups. Otherwise bucket the device with the test's salt. If the bucket is past the groups' total, or the assigned group has no entry in <code>values</code>, skip the variant; otherwise return that entry.</li>
+<li><strong><code>rollout</code></strong>: skip the variant if the rollout is missing or its conditions don't all match. Otherwise bucket the device with the rollout's salt and return <code>value</code> if the bucket is less than or equal to <code>percentage</code>.</li>
+</ul>
+</li>
+<li>If no variant matched, return the environment's <code>default</code>.</li>
+</ol>
+<p><strong>A/B remainder.</strong> When a test's groups sum to less than 100, users in the remainder are not in the test. Like users whose group has no value, they fall through to later variants and then the default; they never receive the default directly from the test variant. The <a href="../config-fingerprint/">config fingerprint</a> records the variant or default they actually landed on.</p>
+<p>A flag that is missing from the artifact, or was skipped while decoding, returns the call-site default. Local developer overrides take precedence over all of the above and never appear in the artifact; see <a href="../../concepts/bucketing-and-evaluation/#evaluation-precedence">Bucketing &amp; Evaluation</a>.</p>
+<h2 id="decoding-rules-v1-contract">Decoding rules (v1 contract)<a class="headerlink" href="#decoding-rules-v1-contract" title="Permanent link">&para;</a></h2>
+<p>SDKs decode <code>config.json</code> by these rules. The admin's <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/artifact-decoder.ts">reference decoder</a> implements them, the Swift (<a href="https://github.com/BenjaminBriggs/Bunting-Swift/blob/main/Sources/Bunting/Models/ArtifactDecoding.swift"><code>ArtifactDecoding.swift</code></a>) and Android (<a href="https://github.com/BenjaminBriggs/Bunting-Android/blob/main/bunting/src/main/kotlin/com/bunting/model/ArtifactDecoder.kt"><code>ArtifactDecoder.kt</code></a>) decoders mirror it rule for rule, and the conformance bundle's <code>decoding</code> set pins them.</p>
+<h3 id="tolerance">Tolerance<a class="headerlink" href="#tolerance" title="Permanent link">&para;</a></h3>
+<p><strong>One bad entry never rejects the artifact.</strong></p>
+<table>
+<thead>
+<tr>
+<th>What decoders find</th>
+<th>What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A flag that isn't an object, has an unknown <code>type</code>, is missing an environment object, has a <code>default</code> that isn't valid for its type, or has <code>variants</code> that isn't an array</td>
+<td>Skip the flag. Its accessors return the call-site default.</td>
+</tr>
+<tr>
+<td>A variant with an unknown <code>type</code>, a missing or invalid <code>value</code> (or <code>values</code> entry), a <code>conditions</code> that isn't an array, or no <code>test</code>/<code>rollout</code> string</td>
+<td>Keep a placeholder that never matches and counts as one <a href="../config-fingerprint/">fingerprint</a> path</td>
+</tr>
+<tr>
+<td>A variant that isn't an object or has no integer <code>order</code></td>
+<td>Drop it</td>
+</tr>
+<tr>
+<td>A condition that isn't an object, has an unknown <code>type</code> or <code>operator</code>, or has <code>values</code> that aren't all strings</td>
+<td>The condition never matches, so whatever it guards never matches</td>
+</tr>
+<tr>
+<td>A test with no string <code>salt</code>, malformed <code>groups</code> or a <code>conditions</code> that isn't an array</td>
+<td>Drop the test. Variants that reference it never match.</td>
+</tr>
+<tr>
+<td>A rollout with no string <code>salt</code>, a <code>percentage</code> that isn't an integer from 0 to 100, or a <code>conditions</code> that isn't an array</td>
+<td>Drop the rollout. Variants that reference it never match.</td>
+</tr>
+<tr>
+<td>A variant that references a test or rollout key that doesn't exist</td>
+<td>Keep it; it never matches</td>
+</tr>
+<tr>
+<td>Unknown keys anywhere</td>
+<td>Ignore them</td>
+</tr>
+</tbody>
+</table>
+<p>Absent and <code>null</code> are treated alike wherever a field is optional. Each SDK logs every skipped, dropped or unrecognized entry once per decode.</p>
+<h3 id="header-and-schema-version">Header and schema version<a class="headerlink" href="#header-and-schema-version" title="Permanent link">&para;</a></h3>
+<p>Only the header is strict. Any of these rejects the whole artifact:</p>
+<ul>
+<li>invalid JSON, or a top level that isn't an object;</li>
+<li>a <code>schema_version</code> that isn't the number <code>1</code>;</li>
+<li>a <code>config_version</code> that is missing, empty or not a string;</li>
+<li>a <code>published_at</code> that isn't a valid UTC instant in the <a href="#typed-values"><code>date</code> wire format</a>;</li>
+<li>an <code>app_identifier</code> that is missing or not a string;</li>
+<li>a <code>flags</code> that isn't an object, or a <code>tests</code> or <code>rollouts</code> that is present, not <code>null</code> and not an object.</li>
+</ul>
+<p><code>schema_version</code> 1 is the only version any current decoder accepts; breaking changes to the format bump it. What each consumer does with a rejected artifact:</p>
+<table>
+<thead>
+<tr>
+<th>Consumer</th>
+<th>Rejected artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admin, at publish</td>
+<td>Refuses to publish: the reference decoder must accept the artifact and lose nothing.</td>
+</tr>
+<tr>
+<td>Swift SDK, fresh download</td>
+<td>Keeps the active config and leaves the cache untouched. Reports a failed fetch (<code>didCompleteFetch(success: false)</code> with a <code>ConfigArtifactRejection</code>) and records the attempt, so the next try waits for the minimum interval.</td>
+</tr>
+<tr>
+<td>Android SDK, fresh download</td>
+<td>The same, with <code>didCompleteFetch(false, error)</code> and an <code>ArtifactRejectedException</code>.</td>
+</tr>
+<tr>
+<td>Either SDK, cached artifact at launch</td>
+<td>Deletes the cache and falls back to the bundled seed.</td>
+</tr>
+<tr>
+<td>Either SDK, bundled seed</td>
+<td>Ignores the seed; with no cache either, every accessor returns its call-site default.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="typed-values">Typed values<a class="headerlink" href="#typed-values" title="Permanent link">&para;</a></h3>
+<p><strong>Values decode by the flag's declared type, never by their JSON shape.</strong> The same rules apply to <code>default</code>, variant <code>value</code> and every entry in a test variant's <code>values</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Wire value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bool</code></td>
+<td>A JSON boolean.</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>A JSON number with no fractional part, from -(2^53 - 1) to 2^53 - 1. <code>2.0</code> is the int <code>2</code>; <code>2.5</code> is invalid.</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>Any finite JSON number. <code>3</code> is the double <code>3.0</code>.</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>Any JSON string, verbatim. <code>"[Beta] Hi"</code>, <code>"42"</code> and <code>"2026-01-01T00:00:00Z"</code> stay strings.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>A string holding a UTC instant <code>YYYY-MM-DDTHH:MM:SS[.f]Z</code> with 0 to 3 fraction digits, on a real calendar date in years 0001 to 9999 (<code>2026-07-02T10:00:04Z</code>, <code>2026-07-02T10:00:04.796Z</code>). Date-only strings, offsets, <code>24:00</code>, leap seconds, impossible dates such as <code>02-30</code>, and finer precision are invalid.</td>
+</tr>
+<tr>
+<td><code>json</code></td>
+<td>A string holding JSON text, verbatim (<code>"42"</code> is valid). A raw JSON object or array is invalid.</td>
+</tr>
+</tbody>
+</table>
+<p>Decoders accept any string as a <code>json</code> value. The admin additionally refuses to publish a <code>json</code> value that doesn't parse as JSON.</p>
+<h3 id="what-the-admin-refuses-to-publish">What the admin refuses to publish<a class="headerlink" href="#what-the-admin-refuses-to-publish" title="Permanent link">&para;</a></h3>
+<p>Publishing runs the generated artifact through the reference decoder and refuses it if the decoder would reject it or skip, drop or neutralize anything. So every artifact the admin publishes decodes losslessly with the decoder of the same release. Publishing also refuses:</p>
+<ul>
+<li>a flag, test or rollout key that breaks the <a href="#keys">key rule</a>;</li>
+<li>a flag missing a default for any environment;</li>
+<li>a <code>json</code> value that isn't valid JSON text;</li>
+<li>a <code>platform</code> or <code>device_class</code> condition value outside the sets listed under <a href="#list-conditions">List conditions</a>.</li>
+</ul>
+<p>The generator writes every <code>date</code> value as <code>Date#toISOString()</code> output, with three fraction digits. Date values stored before 1.0 as date-only strings become midnight UTC.</p>
+<p>An SDK older than the admin may still see entries it doesn't recognize; what it does with them is on the <a href="../compatibility/#compatibility-rules">Compatibility</a> page.</p>
+<h2 id="known-limitations">Known limitations<a class="headerlink" href="#known-limitations" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Older signed artifacts are accepted (replay).</strong> Signatures don't expire, and SDKs neither check that <code>config_version</code> increases nor compare <code>published_at</code> with anything. Anyone who controls the CDN or bucket can serve any artifact that was ever signed by a key the app trusts, and the SDK accepts it.</li>
+<li><strong><code>app_identifier</code> is not checked.</strong> The Swift SDK doesn't read the bootstrap's <code>app_identifier</code>, and the Android SDK reads it but never compares it with the artifact. The binding between app and artifact rests on keys: if two apps trust the same signing key, each accepts the other's artifact.</li>
+<li><strong>The hard TTL never expires a cache.</strong> See <a href="#fetch-and-cache-semantics">Fetch and cache semantics</a>.</li>
+<li><strong>Signature and config can briefly disagree.</strong> <code>config.json</code> and <code>config.json.sig</code> are separate objects, each cacheable for 300 seconds and served stale for up to a day while a CDN revalidates (<code>stale-while-revalidate=86400</code>). A client that fetches while a CDN holds a new copy of one and an old copy of the other fails verification and keeps its current config until its next allowed fetch.</li>
+<li><strong>The archive is unsigned.</strong> <code>config-&lt;config_version&gt;.json</code> has no signature object; it is only for the admin's fingerprint decoding.</li>
+<li><strong>Non-integer build numbers compare as 0.</strong> See <a href="#build-number-conditions">Build number conditions</a>.</li>
+<li><strong>The admin's reference evaluator differs in edge cases.</strong> <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/flag-evaluation.ts"><code>src/lib/flag-evaluation.ts</code></a>, which generates the bundle's evaluation vectors, handles some condition edge cases differently from the SDKs (<code>equals</code> on versions, non-numeric version segments, <code>build_number</code>, <code>between</code> with more than two values, empty values). The bundle covers none of those cases. The SDK behavior described on this page is the contract.</li>
+</ul>
+<h2 id="complete-example">Complete example<a class="headerlink" href="#complete-example" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nt">"config_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-23.3"</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">"published_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-09-23T10:44:04.796Z"</span><span class="p">,</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">  </span><span class="nt">"app_identifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.example.myapp"</span><span class="p">,</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">  </span><span class="nt">"flags"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="w">    </span><span class="nt">"checkout/button_title"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Purchase CTA copy"</span><span class="p">,</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">      </span><span class="nt">"development"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Buy Now (Dev)"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">      </span><span class="nt">"beta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Purchase"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">      </span><span class="nt">"production"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">        </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Purchase"</span><span class="p">,</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">        </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="w">          </span><span class="p">{</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"test"</span><span class="p">,</span>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="w">            </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="w">            </span><span class="nt">"test"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cta_copy_test"</span><span class="p">,</span>
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="w">            </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"control"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Purchase"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variant_a"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Buy Now"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variant_b"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Get Started"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="w">          </span><span class="p">}</span>
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="w">        </span><span class="p">]</span>
+<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="w">    </span><span class="nt">"checkout/retry_limit"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"int"</span><span class="p">,</span>
+<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a><span class="w">      </span><span class="nt">"development"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a><span class="w">      </span><span class="nt">"beta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a><span class="w">      </span><span class="nt">"production"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-13-31" name="__codelineno-13-31" href="#__codelineno-13-31"></a><span class="w">    </span><span class="nt">"layout/home_sections"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-32" name="__codelineno-13-32" href="#__codelineno-13-32"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"json"</span><span class="p">,</span>
+<a id="__codelineno-13-33" name="__codelineno-13-33" href="#__codelineno-13-33"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+<a id="__codelineno-13-34" name="__codelineno-13-34" href="#__codelineno-13-34"></a><span class="w">      </span><span class="nt">"development"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"sections\":[\"hero\",\"grid\",\"debug_panel\"]}"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-35" name="__codelineno-13-35" href="#__codelineno-13-35"></a><span class="w">      </span><span class="nt">"beta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"sections\":[\"hero\",\"grid\"]}"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-36" name="__codelineno-13-36" href="#__codelineno-13-36"></a><span class="w">      </span><span class="nt">"production"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"sections\":[\"hero\",\"grid\"]}"</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-13-37" name="__codelineno-13-37" href="#__codelineno-13-37"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-13-38" name="__codelineno-13-38" href="#__codelineno-13-38"></a><span class="w">    </span><span class="nt">"store/use_new_paywall_design"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-39" name="__codelineno-13-39" href="#__codelineno-13-39"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bool"</span><span class="p">,</span>
+<a id="__codelineno-13-40" name="__codelineno-13-40" href="#__codelineno-13-40"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Enables the redesigned paywall screen"</span><span class="p">,</span>
+<a id="__codelineno-13-41" name="__codelineno-13-41" href="#__codelineno-13-41"></a><span class="w">      </span><span class="nt">"development"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-42" name="__codelineno-13-42" href="#__codelineno-13-42"></a><span class="w">      </span><span class="nt">"beta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-43" name="__codelineno-13-43" href="#__codelineno-13-43"></a><span class="w">        </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-13-44" name="__codelineno-13-44" href="#__codelineno-13-44"></a><span class="w">        </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-13-45" name="__codelineno-13-45" href="#__codelineno-13-45"></a><span class="w">          </span><span class="p">{</span>
+<a id="__codelineno-13-46" name="__codelineno-13-46" href="#__codelineno-13-46"></a><span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"conditional"</span><span class="p">,</span>
+<a id="__codelineno-13-47" name="__codelineno-13-47" href="#__codelineno-13-47"></a><span class="w">            </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-13-48" name="__codelineno-13-48" href="#__codelineno-13-48"></a><span class="w">            </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-13-49" name="__codelineno-13-49" href="#__codelineno-13-49"></a><span class="w">            </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"platform"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"in"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ios"</span><span class="p">,</span><span class="w"> </span><span class="s2">"macos"</span><span class="p">]</span><span class="w"> </span><span class="p">}]</span>
+<a id="__codelineno-13-50" name="__codelineno-13-50" href="#__codelineno-13-50"></a><span class="w">          </span><span class="p">}</span>
+<a id="__codelineno-13-51" name="__codelineno-13-51" href="#__codelineno-13-51"></a><span class="w">        </span><span class="p">]</span>
+<a id="__codelineno-13-52" name="__codelineno-13-52" href="#__codelineno-13-52"></a><span class="w">      </span><span class="p">},</span>
+<a id="__codelineno-13-53" name="__codelineno-13-53" href="#__codelineno-13-53"></a><span class="w">      </span><span class="nt">"production"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-54" name="__codelineno-13-54" href="#__codelineno-13-54"></a><span class="w">        </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-13-55" name="__codelineno-13-55" href="#__codelineno-13-55"></a><span class="w">        </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-13-56" name="__codelineno-13-56" href="#__codelineno-13-56"></a><span class="w">          </span><span class="p">{</span>
+<a id="__codelineno-13-57" name="__codelineno-13-57" href="#__codelineno-13-57"></a><span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"conditional"</span><span class="p">,</span>
+<a id="__codelineno-13-58" name="__codelineno-13-58" href="#__codelineno-13-58"></a><span class="w">            </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-13-59" name="__codelineno-13-59" href="#__codelineno-13-59"></a><span class="w">            </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-13-60" name="__codelineno-13-60" href="#__codelineno-13-60"></a><span class="w">            </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app_version"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"greater_than_or_equal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"3.0"</span><span class="p">]</span><span class="w"> </span><span class="p">}]</span>
+<a id="__codelineno-13-61" name="__codelineno-13-61" href="#__codelineno-13-61"></a><span class="w">          </span><span class="p">},</span>
+<a id="__codelineno-13-62" name="__codelineno-13-62" href="#__codelineno-13-62"></a><span class="w">          </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rollout"</span><span class="p">,</span><span class="w"> </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">11</span><span class="p">,</span><span class="w"> </span><span class="nt">"rollout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"new_paywall_rollout"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-13-63" name="__codelineno-13-63" href="#__codelineno-13-63"></a><span class="w">        </span><span class="p">]</span>
+<a id="__codelineno-13-64" name="__codelineno-13-64" href="#__codelineno-13-64"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-13-65" name="__codelineno-13-65" href="#__codelineno-13-65"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-13-66" name="__codelineno-13-66" href="#__codelineno-13-66"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-13-67" name="__codelineno-13-67" href="#__codelineno-13-67"></a><span class="w">  </span><span class="nt">"tests"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-68" name="__codelineno-13-68" href="#__codelineno-13-68"></a><span class="w">    </span><span class="nt">"cta_copy_test"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-69" name="__codelineno-13-69" href="#__codelineno-13-69"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CTA Copy Experiment"</span><span class="p">,</span>
+<a id="__codelineno-13-70" name="__codelineno-13-70" href="#__codelineno-13-70"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"test"</span><span class="p">,</span>
+<a id="__codelineno-13-71" name="__codelineno-13-71" href="#__codelineno-13-71"></a><span class="w">      </span><span class="nt">"salt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cta_v1"</span><span class="p">,</span>
+<a id="__codelineno-13-72" name="__codelineno-13-72" href="#__codelineno-13-72"></a><span class="w">      </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-13-73" name="__codelineno-13-73" href="#__codelineno-13-73"></a><span class="w">      </span><span class="nt">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-13-74" name="__codelineno-13-74" href="#__codelineno-13-74"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"control"</span><span class="p">,</span><span class="w"> </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">34</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-75" name="__codelineno-13-75" href="#__codelineno-13-75"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variant_a"</span><span class="p">,</span><span class="w"> </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">33</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-13-76" name="__codelineno-13-76" href="#__codelineno-13-76"></a><span class="w">        </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"variant_b"</span><span class="p">,</span><span class="w"> </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">33</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-13-77" name="__codelineno-13-77" href="#__codelineno-13-77"></a><span class="w">      </span><span class="p">]</span>
+<a id="__codelineno-13-78" name="__codelineno-13-78" href="#__codelineno-13-78"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-13-79" name="__codelineno-13-79" href="#__codelineno-13-79"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-13-80" name="__codelineno-13-80" href="#__codelineno-13-80"></a><span class="w">  </span><span class="nt">"rollouts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-81" name="__codelineno-13-81" href="#__codelineno-13-81"></a><span class="w">    </span><span class="nt">"new_paywall_rollout"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-82" name="__codelineno-13-82" href="#__codelineno-13-82"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"New Paywall Rollout"</span><span class="p">,</span>
+<a id="__codelineno-13-83" name="__codelineno-13-83" href="#__codelineno-13-83"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rollout"</span><span class="p">,</span>
+<a id="__codelineno-13-84" name="__codelineno-13-84" href="#__codelineno-13-84"></a><span class="w">      </span><span class="nt">"salt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"paywall_rollout_v1"</span><span class="p">,</span>
+<a id="__codelineno-13-85" name="__codelineno-13-85" href="#__codelineno-13-85"></a><span class="w">      </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"platform"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"in"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ios"</span><span class="p">]</span><span class="w"> </span><span class="p">}],</span>
+<a id="__codelineno-13-86" name="__codelineno-13-86" href="#__codelineno-13-86"></a><span class="w">      </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">25</span>
+<a id="__codelineno-13-87" name="__codelineno-13-87" href="#__codelineno-13-87"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-13-88" name="__codelineno-13-88" href="#__codelineno-13-88"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-13-89" name="__codelineno-13-89" href="#__codelineno-13-89"></a><span class="p">}</span>
+</code></pre></div>
+<p>Resolving <code>store/use_new_paywall_design</code> in <code>production</code>:</p>
+<ol>
+<li>The conditional variant (order 1) matches any device with an app version of 3.0 or later, which gets <code>true</code>.</li>
+<li>Otherwise the rollout variant (order 11) applies. A non-iOS device fails the rollout's condition and skips it. An iOS device is bucketed with <code>paywall_rollout_v1:&lt;UUID&gt;</code> and gets <code>true</code> if its bucket is 25 or less.</li>
+<li>Everyone else gets the default, <code>false</code>.</li>
+</ol>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Admin" target="_blank" rel="noopener" title="Bunting-Admin (dashboard and publishing)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Swift" target="_blank" rel="noopener" title="Bunting-Swift (Swift SDK)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M448 156.1c0-4.5-.1-9-.2-13.5-.1-9.9-1-19.7-2.6-29.4-1.7-9.7-4.8-19.2-9.2-28-9-17.7-23.4-32.1-41.2-41.1-8.8-4.5-18.3-7.6-28-9.2s-19.6-2.5-29.4-2.6c-4.5-.1-9-.2-13.5-.2L124.1 32c-4.5 0-9 .1-13.5.2-2.4.1-4.9.2-7.4.3-7.4.3-14.8 1.1-22.1 2.3-7.3 1.3-14.4 3.3-21.2 6.1-2.3 1-4.6 2-6.8 3.1-6.6 3.4-12.8 7.5-18.4 12.3-1.9 1.6-3.7 3.3-5.4 5-7 7-12.9 15-17.4 23.8-4.4 8.8-7.6 18.3-9.2 28S.3 132.7.2 142.5c-.1 4.5-.2 9-.2 13.5v199.9c0 4.5.1 9 .2 13.5.1 9.9 1 19.7 2.6 29.4 1.7 9.7 4.8 19.2 9.2 28 9 17.7 23.4 32.1 41.1 41.1 8.8 4.4 18.3 7.5 28 9.2 9.7 1.6 19.6 2.5 29.4 2.6 4.5.1 9 .2 13.5.2h199.8c4.5 0 9-.1 13.5-.2 9.9-.1 19.7-1 29.4-2.6 9.7-1.7 19.2-4.8 28-9.2 17.7-9 32.1-23.4 41.1-41.2 4.4-8.8 7.6-18.3 9.2-28s2.5-19.6 2.6-29.4c.1-4.5.2-9 .2-13.5V156zm-69.9 241c-20-38.9-57.2-29.3-76.3-19.5-1.7 1-3.5 2-5.2 3l-.4.2c-39.5 21-92.5 22.5-145.8-.4C107 361.6 70.3 330.1 45.1 290c12.3 9.1 25.4 16.9 39.2 23.4 56.4 26.4 113 24.5 153 0-57-43.8-104.6-101-141.1-147.2-7-8.1-13.2-16.8-18.8-25.9 43.7 40 112.7 90.2 137.5 104.1-52.6-55.5-98.9-123.9-96.7-121.7 82.8 83.4 159.2 130.6 159.2 130.6 2.9 1.6 5 2.8 6.7 4 1.6-4.1 3-8.2 4.2-12.5 13.2-48.3-1.7-103.6-35.3-149.2 76.8 46.1 122.2 133.7 103.6 207.8-.4 1.7-1 3.4-1.4 5.1 38.5 47.4 28 98.2 23.1 88.6z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Android" target="_blank" rel="noopener" title="Bunting-Android (Android SDK)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M420.5 253.9a24 24 0 1 1 0 48 24 24 0 1 1 0-48m-265.1 0a24 24 0 1 1 0 48 24 24 0 1 1 0-48m273.7-96.5 47.9-83c.8-1.1 1.3-2.4 1.5-3.8s.2-2.7-.1-4.1-.9-2.6-1.7-3.7-1.8-2-3-2.7-2.5-1.1-3.9-1.3-2.7 0-4 .4-2.5 1.1-3.6 1.9-1.9 2-2.5 3.2l-48.5 84.1C372.4 131 330.4 122 287.9 122s-84.5 9-123.3 26.4l-48.4-84c-.6-1.2-1.5-2.3-2.5-3.2s-2.3-1.5-3.6-1.9-2.7-.5-4-.4-2.7.6-3.9 1.3-2.2 1.6-3 2.7-1.4 2.4-1.7 3.7-.3 2.7-.1 4.1.8 2.6 1.5 3.8l47.9 83C64.5 202.2 8.2 285.5 0 384h576c-8.2-98.5-64.5-181.8-146.9-226.6"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Documentation" target="_blank" rel="noopener" title="Bunting-Documentation (this site&#39;s source)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

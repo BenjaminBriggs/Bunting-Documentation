@@ -1,0 +1,5681 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Self-hosted feature flags for Apple and Android apps">
+      
+      
+      
+        <link rel="canonical" href="https://benjaminbriggs.github.io/Bunting-Documentation/latest/reference/admin-api/">
+      
+      
+        <link rel="prev" href="../config-fingerprint/">
+      
+      
+        <link rel="next" href="../compatibility/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Admin API - Bunting</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#admin-api" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  You're reading docs for a version other than the latest release.
+  <a href="../../..">
+    <strong>Go to the latest release's docs.</strong>
+  </a>
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Bunting" class="md-header__button md-logo" aria-label="Bunting" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Bunting
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Admin API
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/BenjaminBriggs/Bunting-Admin" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BenjaminBriggs/Bunting-Admin
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../dashboard/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Using the Dashboard
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developers/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Developer Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developers/admin/local-development/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Operating the Admin
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../concepts/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../contributing/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Bunting" class="md-nav__button md-logo" aria-label="Bunting" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    Bunting
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BenjaminBriggs/Bunting-Admin" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BenjaminBriggs/Bunting-Admin
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/deploy-admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy the Admin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/swift-quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/android-quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../dashboard/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using the Dashboard
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Using the Dashboard
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/create-a-flag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Create a Feature Flag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/kill-switch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Turn a Feature On or Off
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/ab-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run an A/B Test
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/gradual-rollout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run a Gradual Rollout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publish Your Changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dashboard/environments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Understand Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../developers/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Swift SDK
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Swift SDK
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation & Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/reading-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading Flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/codegen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typed Accessors & Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overrides, Debug UI & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/swift/advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events, Identity & Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android SDK
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Android SDK
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation & Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/reading-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading Flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/codegen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Typed Accessors & Gradle Plugin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/debugging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overrides & Debug UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/advanced/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events, Identity & Advanced
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/android/differences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Differences from the Swift SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operating the Admin
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operating the Admin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/local-development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/production-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Production Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/authentication/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication & Access Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/key-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Signing Keys & Security Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developers/admin/upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/flags-and-variants/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flags, Variants & Environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/bucketing-and-evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bucketing & Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/security-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/design-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-artifact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Artifact (config.json)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-fingerprint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin API
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conventions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conventions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authorization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rate limiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Apps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiapps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/apps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiapps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/apps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiappsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/apps/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apiappsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/apps/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apiappsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/apps/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flags
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flags">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiflags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/flags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiflags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/flags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiflagsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/flags/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apiflagsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/flags/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apiflagsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/flags/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests-and-rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests and rollouts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tests and rollouts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apitest-rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/test-rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitest-rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/test-rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apitest-rolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/test-rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apitest-rolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/test-rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apitest-rolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/test-rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitest-rolloutsidcomplete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/test-rollouts/{id}/complete
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitest-rolloutsidarchive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/test-rollouts/{id}/archive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apitests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apitestsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/tests/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apitestsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/tests/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apitestsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/tests/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apirollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apirollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apirolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apirolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apirolloutsidpercentage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/rollouts/{id}/percentage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apirolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Config
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Config">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigvalidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/validate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfiggenerate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/generate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigpublish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigpublished" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/published
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigdownload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/download
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfighistory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/history
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigdecode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/decode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bootstrap-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bootstrap files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bootstrap files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apibootstrapplist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/bootstrap/plist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-apibootstrapplist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIONS /api/bootstrap/plist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apibootstrapjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/bootstrap/json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-apibootstrapjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIONS /api/bootstrap/json
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signing-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signing keys
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Signing keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apikeys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apikeys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apikeys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apikeysid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/keys/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apikeysid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/keys/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apikeysid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/keys/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apikeysexport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/keys/export
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apikeysimport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/keys/import
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apikeyspublic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/keys/public
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-apikeyspublic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIONS /api/keys/public
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and access
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Users and access">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/me
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiusers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/users
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patch-apiusers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/users
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiaccess-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/access-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiaccess-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/access-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apiaccess-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/access-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiactivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/activity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Operations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apihealth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiauthnextauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/auth/{...nextauth}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiauthnextauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/auth/{...nextauth}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apicryptotest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/crypto/test
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apicryptotest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/crypto/test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Shared types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#condition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Condition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variant
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testrollout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TestRollout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../contributing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/writing-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/codebase-overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codebase Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/changing-the-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changing the Wire Contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releasing Bunting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conventions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Conventions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authorization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authorization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rate limiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Apps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiapps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/apps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiapps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/apps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiappsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/apps/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apiappsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/apps/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apiappsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/apps/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flags
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Flags">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apiflags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/flags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiflags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/flags
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiflagsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/flags/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apiflagsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/flags/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apiflagsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/flags/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests-and-rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests and rollouts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tests and rollouts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apitest-rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/test-rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitest-rollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/test-rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apitest-rolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/test-rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apitest-rolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/test-rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apitest-rolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/test-rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitest-rolloutsidcomplete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/test-rollouts/{id}/complete
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitest-rolloutsidarchive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/test-rollouts/{id}/archive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apitests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apitests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apitestsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/tests/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apitestsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/tests/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apitestsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/tests/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apirollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apirollouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/rollouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apirolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apirolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apirolloutsidpercentage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/rollouts/{id}/percentage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apirolloutsid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/rollouts/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Config
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Config">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigvalidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/validate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfiggenerate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/generate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigpublish" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/publish
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigpublished" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/published
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigdownload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/download
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfighistory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/history
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiconfigdecode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/config/decode
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bootstrap-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bootstrap files
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bootstrap files">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apibootstrapplist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/bootstrap/plist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-apibootstrapplist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIONS /api/bootstrap/plist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apibootstrapjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/bootstrap/json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-apibootstrapjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIONS /api/bootstrap/json
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signing-keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signing keys
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Signing keys">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apikeys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apikeys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apikeys" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/keys
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apikeysid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/keys/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-apikeysid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/keys/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apikeysid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/keys/{id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apikeysexport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/keys/export
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apikeysimport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/keys/import
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apikeyspublic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/keys/public
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-apikeyspublic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OPTIONS /api/keys/public
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#users-and-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Users and access
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Users and access">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/me
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiusers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/users
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patch-apiusers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/users
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiaccess-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/access-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiaccess-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/access-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-apiaccess-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/access-list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiactivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/activity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Operations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Operations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-apihealth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apiauthnextauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/auth/{...nextauth}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apiauthnextauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/auth/{...nextauth}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-apicryptotest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/crypto/test
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-apicryptotest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/crypto/test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Shared types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#condition" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Condition
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variant
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#testrollout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TestRollout
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/BenjaminBriggs/Bunting-Documentation/edit/main/docs/reference/admin-api.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="admin-api">Admin API<a class="headerlink" href="#admin-api" title="Permanent link">&para;</a></h1>
+<p>This is the complete HTTP API of Bunting Admin: every route the server exposes. The dashboard is built on it, and you can call it yourself to script flag changes or publishing.</p>
+<p>Apps never call this API. The SDKs download the published, signed <code>config.json</code> from your storage or CDN (see <a href="../config-artifact/">Config Artifact</a>); the admin can be offline without affecting them.</p>
+<h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
+<ul>
+<li>All routes live under <code>/api</code>. Requests and responses are JSON unless a route says otherwise.</li>
+<li>The API is not versioned. It changes with the admin, so pin the image version your scripts were written against.</li>
+<li>IDs (<code>id</code>, <code>appId</code>, <code>flagId</code>) are database IDs (cuids). An app's <code>identifier</code> is the separate, human-chosen name used in storage paths; a few routes take <code>appIdentifier</code> instead of <code>appId</code>.</li>
+<li>Flag types are lowercase on input (<code>bool</code>) and uppercase in responses that return database rows (<code>BOOL</code>). Responses that return an artifact (generate, decode) use the artifact's lowercase types.</li>
+</ul>
+<h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h3>
+<p>Every route except <code>/api/auth/*</code> and <code>/api/health</code> requires a signed-in identity. Without one, the server answers <code>401</code> with <code>{ "error": "Authentication required" }</code> before the handler runs. This includes the bootstrap and public-key routes, even though they send CORS headers.</p>
+<ul>
+<li>In <code>oidc</code> mode, send the Auth.js session cookie that the browser receives at sign-in.</li>
+<li>In <code>proxy</code> mode, the request must come through your authenticating proxy, which adds the identity header or signed JWT.</li>
+</ul>
+<p>See <a href="../../developers/admin/authentication/">Authentication &amp; Access Control</a> for both modes.</p>
+<h3 id="authorization">Authorization<a class="headerlink" href="#authorization" title="Permanent link">&para;</a></h3>
+<p>Routes marked <strong>Admin only</strong> return <code>403</code> with <code>{ "error": "Forbidden: admin role required" }</code> to an authenticated user without the <code>ADMIN</code> role. Everything else is open to any signed-in user, including <code>DEVELOPER</code>. The roles are described in <a href="../../developers/admin/authentication/#roles">Roles</a>.</p>
+<p>The admin-only routes:</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Admin-only methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/apps/{id}</code></td>
+<td><code>PUT</code>, <code>DELETE</code></td>
+</tr>
+<tr>
+<td><code>/api/config/publish</code></td>
+<td><code>POST</code></td>
+</tr>
+<tr>
+<td><code>/api/keys</code></td>
+<td><code>POST</code>, <code>PUT</code></td>
+</tr>
+<tr>
+<td><code>/api/keys/{id}</code></td>
+<td><code>PUT</code>, <code>DELETE</code></td>
+</tr>
+<tr>
+<td><code>/api/keys/export</code></td>
+<td><code>POST</code></td>
+</tr>
+<tr>
+<td><code>/api/keys/import</code></td>
+<td><code>POST</code></td>
+</tr>
+<tr>
+<td><code>/api/users</code></td>
+<td><code>GET</code>, <code>PATCH</code></td>
+</tr>
+<tr>
+<td><code>/api/access-list</code></td>
+<td><code>GET</code>, <code>POST</code>, <code>DELETE</code></td>
+</tr>
+<tr>
+<td><code>/api/activity</code></td>
+<td><code>GET</code></td>
+</tr>
+<tr>
+<td><code>/api/crypto/test</code></td>
+<td><code>GET</code>, <code>POST</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h3>
+<p>Errors use one envelope:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Human-readable message"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Most request-body validation failures add the Zod issues:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Invalid request data"</span><span class="p">,</span><span class="w"> </span><span class="nt">"details"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><code>/api/users</code> and <code>/api/access-list</code> return <code>{ "error": "Invalid request data" }</code> without <code>details</code>.</p>
+<p>Status codes: <code>400</code> invalid input, <code>401</code> not signed in, <code>403</code> not an admin, <code>404</code> not found, <code>409</code> the current state forbids the change (most duplicate keys, an immutable field, a lifecycle rule), <code>422</code> a malformed fingerprint, <code>429</code> rate limited, <code>500</code> server error. A request body that isn't valid JSON gets <code>500</code> on most routes, not <code>400</code>. A <code>500</code> never includes the cause; it is in the <a href="../../developers/admin/production-deployment/#logging">server logs</a>.</p>
+<h3 id="rate-limiting">Rate limiting<a class="headerlink" href="#rate-limiting" title="Permanent link">&para;</a></h3>
+<p>Requests to <code>/api/config/publish</code> are limited to 20 per minute per client IP, counted in memory by each server process (see <a href="../../developers/admin/production-deployment/#single-instance-assumptions">Single-instance assumptions</a>). The client IP is the first address in <code>X-Forwarded-For</code>, or <code>X-Real-IP</code>. Over the limit, the server answers <code>429</code> with <code>{ "error": "Rate limit exceeded. Try again shortly." }</code> and a <code>Retry-After</code> header in seconds. The limit applies before authentication.</p>
+<div class="admonition warning">
+<p class="admonition-title">Known issue</p>
+<p>The limit matches every path that starts with <code>/api/config/publish</code>, so calls to <a href="#post-apiconfigpublished"><code>POST /api/config/published</code></a> count toward it too. The dashboard makes them to compare your draft with the live config, so a busy dashboard can leave fewer than 20 publishes a minute for that IP.</p>
+</div>
+<h2 id="apps">Apps<a class="headerlink" href="#apps" title="Permanent link">&para;</a></h2>
+<h3 id="get-apiapps">GET /api/apps<a class="headerlink" href="#get-apiapps" title="Permanent link">&para;</a></h3>
+<p>List every app, ordered by name.</p>
+<p><strong>Response 200:</strong> an array of <code>App</code> objects, each with <code>_count.flags</code> and <code>_count.testRollouts</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>Database ID.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Display name.</td>
+</tr>
+<tr>
+<td><code>identifier</code></td>
+<td>string</td>
+<td>Storage prefix (<code>&lt;identifier&gt;/config.json</code>). Fixed at creation.</td>
+</tr>
+<tr>
+<td><code>artifactUrl</code></td>
+<td>string</td>
+<td>Public URL apps fetch the config from. Computed from <code>CDN_BASE_URL</code> when the app is created, and never recomputed. See <a href="../../developers/admin/production-deployment/#cdn-and-signature-delivery">CDN and signature delivery</a>.</td>
+</tr>
+<tr>
+<td><code>fetchPolicy</code></td>
+<td>object</td>
+<td><code>{ "min_interval_seconds": number, "hard_ttl_days": number }</code>, copied into bootstrap files.</td>
+</tr>
+<tr>
+<td><code>publicKeys</code></td>
+<td>array</td>
+<td>Deprecated and never read. New apps store <code>[]</code>.</td>
+</tr>
+<tr>
+<td><code>storageConfig</code></td>
+<td>object</td>
+<td>Deprecated and never read. New apps store <code>{}</code>.</td>
+</tr>
+<tr>
+<td><code>createdAt</code>, <code>updatedAt</code></td>
+<td>string</td>
+<td>ISO 8601.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apiapps">POST /api/apps<a class="headerlink" href="#post-apiapps" title="Permanent link">&para;</a></h3>
+<p>Create an app. The server mints two signing keys (one <code>ACTIVE</code>, one <code>STANDBY</code>), signs an initial empty config with the active key, and uploads it with its signature to storage, as version <code>YYYY-MM-DD.1</code> published by <code>system</code>. Any signed-in user.</p>
+<p><strong>Request body:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>identifier</code></td>
+<td>string</td>
+<td>Required, unique. The server does not check its format; the dashboard derives it from the name as lowercase letters, digits and hyphens.</td>
+</tr>
+<tr>
+<td><code>fetchPolicy</code></td>
+<td>object</td>
+<td>Required. <code>{ "min_interval_seconds": number, "hard_ttl_days": number }</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Any other field (such as <code>publicKeys</code>) is ignored.</p>
+<p><strong>Response 201:</strong> the created <code>App</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>409</code> the identifier is taken. <code>500</code> with <code>{ "error": "Failed to create initial configuration. Please check your storage settings." }</code> if signing or the upload fails; the app and its keys are rolled back. The most common causes are storage credentials and a missing signing-key protection setting.</p>
+<h3 id="get-apiappsid">GET /api/apps/{id}<a class="headerlink" href="#get-apiappsid" title="Permanent link">&para;</a></h3>
+<p>Get one app.</p>
+<p><strong>Response 200:</strong> the <code>App</code>, with <code>_count.flags</code>.</p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h3 id="put-apiappsid">PUT /api/apps/{id}<a class="headerlink" href="#put-apiappsid" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Change an app's name or fetch policy. Every field is optional.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>identifier</code></td>
+<td>string</td>
+<td>Accepted only if it equals the current value. Shipped apps fetch from this path, so it cannot change.</td>
+</tr>
+<tr>
+<td><code>fetchPolicy</code></td>
+<td>object</td>
+<td><code>{ "min_interval_seconds": number, "hard_ttl_days": number }</code>. Takes effect in bootstrap files downloaded afterwards.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 200:</strong> the updated <code>App</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body, <code>404</code> not found, <code>409</code> the identifier differs.</p>
+<h3 id="delete-apiappsid">DELETE /api/apps/{id}<a class="headerlink" href="#delete-apiappsid" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Delete an app with its flags, tests, rollouts, rules, publish ledger and publications. Signing keys are deleted only when the request asks for it. Objects already in storage are not removed, so shipped apps keep their last config but never receive another one. Activity-log rows are kept.</p>
+<p><strong>Request body:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confirmIdentifier</code></td>
+<td>string</td>
+<td>Required. Must equal the app's <code>identifier</code>.</td>
+</tr>
+<tr>
+<td><code>deleteSigningKeys</code></td>
+<td>boolean</td>
+<td>Default <code>false</code>. Must be <code>true</code> if the app still has signing keys; they are then deleted with it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 200:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"App deleted successfully"</span><span class="p">,</span><span class="w"> </span><span class="nt">"deletedSigningKeys"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;kid&gt;"</span><span class="p">,</span><span class="w"> </span><span class="s2">"..."</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><strong>Errors:</strong> <code>400</code> <code>confirmIdentifier</code> missing or wrong. <code>404</code> not found. <code>409</code> the app still has signing keys and <code>deleteSigningKeys</code> is not <code>true</code> (the body includes <code>signingKeyCount</code>), or its keys changed during the delete. Export any key you may need first with <a href="#post-apikeysexport"><code>POST /api/keys/export</code></a>; see <a href="../../developers/admin/key-management/#deleting-an-app">Deleting an app</a>.</p>
+<h2 id="flags">Flags<a class="headerlink" href="#flags" title="Permanent link">&para;</a></h2>
+<h3 id="get-apiflags">GET /api/flags<a class="headerlink" href="#get-apiflags" title="Permanent link">&para;</a></h3>
+<p>List an app's flags, most recently updated first.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Response 200:</strong> an array of <code>Flag</code> objects, each with <code>app.name</code> and <code>app.identifier</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>Database ID.</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>Unique per app, for example <code>store/new_paywall</code>.</td>
+</tr>
+<tr>
+<td><code>displayName</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td><code>BOOL</code>, <code>STRING</code>, <code>INT</code>, <code>DOUBLE</code>, <code>DATE</code> or <code>JSON</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+<td>Dashboard-only grouping label. Not published.</td>
+</tr>
+<tr>
+<td><code>defaultValues</code></td>
+<td>object</td>
+<td><code>{ "development": value, "beta": value, "production": value }</code>.</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>object</td>
+<td>Per-environment arrays of conditional variants, in evaluation order. See <a href="#variant">Variant</a>.</td>
+</tr>
+<tr>
+<td><code>archived</code></td>
+<td>boolean</td>
+<td>Archived flags are locked.</td>
+</tr>
+<tr>
+<td><code>archivedAt</code></td>
+<td>string or null</td>
+<td>ISO 8601.</td>
+</tr>
+<tr>
+<td><code>firstPublishedAt</code></td>
+<td>string or null</td>
+<td>Set by the first publish that includes the flag.</td>
+</tr>
+<tr>
+<td><code>lastPublishedAt</code></td>
+<td>string or null</td>
+<td>Updated by every publish that includes the flag.</td>
+</tr>
+<tr>
+<td><code>appId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>createdAt</code>, <code>updatedAt</code></td>
+<td>string</td>
+<td>ISO 8601.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing.</p>
+<h3 id="post-apiflags">POST /api/flags<a class="headerlink" href="#post-apiflags" title="Permanent link">&para;</a></h3>
+<p>Create a flag. Variants start empty in every environment.</p>
+<p><strong>Request body:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appId</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>Required, unique per app. Stored exactly as sent: the dashboard normalizes keys to <code>namespace/snake_case</code>, but the API does not, and a key that breaks the <a href="../config-artifact/#keys">naming rules</a> makes validate, generate and publish fail with <code>500</code> for every flag in the app until it is fixed.</td>
+</tr>
+<tr>
+<td><code>displayName</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>Required. <code>bool</code>, <code>string</code>, <code>int</code>, <code>double</code>, <code>date</code> or <code>json</code>.</td>
+</tr>
+<tr>
+<td><code>defaultValues</code></td>
+<td>object</td>
+<td>Required. A value for each of <code>development</code>, <code>beta</code> and <code>production</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>Optional.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+<td>Optional.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 201:</strong> the created <code>Flag</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>409</code> the key exists in this app.</p>
+<h3 id="get-apiflagsid">GET /api/flags/{id}<a class="headerlink" href="#get-apiflagsid" title="Permanent link">&para;</a></h3>
+<p>Get one flag, with <code>app.name</code> and <code>app.identifier</code>.</p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h3 id="put-apiflagsid">PUT /api/flags/{id}<a class="headerlink" href="#put-apiflagsid" title="Permanent link">&para;</a></h3>
+<p>Update a flag. Every field is optional; omitted fields keep their values.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>Must equal the stored key. Keys cannot change.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>Must equal the stored type. Types cannot change.</td>
+</tr>
+<tr>
+<td><code>displayName</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>defaultValues</code></td>
+<td>object</td>
+<td>All three environments.</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>object</td>
+<td>Environment name to array of <a href="#variant">conditional variants</a>. Replaces the stored variants. A variant with <code>type: "conditional"</code> must have at least one condition.</td>
+</tr>
+<tr>
+<td><code>archived</code></td>
+<td>boolean</td>
+<td><code>true</code> archives and sets <code>archivedAt</code>; <code>false</code> unarchives and clears it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 200:</strong> the updated <code>Flag</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body, including a conditional variant with no conditions. <code>404</code> not found. <code>409</code> when the key or type differs; when the flag is archived and the request sends any field other than <code>archived</code> (an unchanged <code>key</code> or <code>type</code> is allowed) ("This flag is archived and locked. Unarchive it before editing."); or when archiving a flag that was never published, which should be deleted instead.</p>
+<h3 id="delete-apiflagsid">DELETE /api/flags/{id}<a class="headerlink" href="#delete-apiflagsid" title="Permanent link">&para;</a></h3>
+<p>Delete a flag. A flag that was never published can be deleted at once. A published flag must be archived first, and then published at least once while archived, so that apps stop receiving it before it disappears from the dashboard.</p>
+<p><strong>Response 200:</strong> <code>{ "success": true }</code></p>
+<p><strong>Errors:</strong> <code>404</code> not found. <code>409</code> with "Archive this flag before deleting it." or "Publish the archived flag at least once before deleting it."</p>
+<h2 id="tests-and-rollouts">Tests and rollouts<a class="headerlink" href="#tests-and-rollouts" title="Permanent link">&para;</a></h2>
+<p>Tests and rollouts are both stored as <code>TestRollout</code> records (see <a href="#testrollout">TestRollout</a>) with <code>type</code> <code>TEST</code> or <code>ROLLOUT</code>. Three sets of routes work on them:</p>
+<ul>
+<li><code>/api/test-rollouts</code> handles both types, and is the only set that completes and abandons them.</li>
+<li><code>/api/tests</code> and <code>/api/rollouts</code> filter by type and have their own create bodies.</li>
+</ul>
+<p>The dashboard uses all three.</p>
+<p>Keys are unique per app and cannot change after creation; a <code>key</code> in an update body is ignored. Creating a record whose key already exists fails with <code>500</code>, not <code>409</code>.</p>
+<h3 id="get-apitest-rollouts">GET /api/test-rollouts<a class="headerlink" href="#get-apitest-rollouts" title="Permanent link">&para;</a></h3>
+<p>List an app's tests and rollouts that are not archived, newest first.</p>
+<p><strong>Query:</strong> <code>appId</code> (required); <code>flagId</code> (optional) keeps only records attached to that flag.</p>
+<p><strong>Response 200:</strong> an array of <code>TestRollout</code> objects.</p>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing.</p>
+<h3 id="post-apitest-rollouts">POST /api/test-rollouts<a class="headerlink" href="#post-apitest-rollouts" title="Permanent link">&para;</a></h3>
+<p>Create a test or rollout. The server generates the bucketing <code>salt</code> and derives the <code>key</code> from <code>name</code>: it lowercases the name, removes every character other than letters, digits and spaces, turns runs of spaces into <code>_</code>, replaces a leading non-letter with <code>test_</code> or <code>rollout_</code>, and truncates to 50 characters.</p>
+<p><strong>Request body:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appId</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>Required. <code>TEST</code> or <code>ROLLOUT</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>Optional.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+<td>Optional dashboard-only label.</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>array</td>
+<td>Optional entry <a href="#condition">conditions</a>. Default <code>[]</code>.</td>
+</tr>
+<tr>
+<td><code>flagIds</code></td>
+<td>array of string</td>
+<td>Optional attached flags. Default <code>[]</code>.</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>object</td>
+<td>Required for <code>TEST</code>. Group name to <code>{ "percentage": integer 0 to 100, "values": {...} }</code>; percentages must add up to 100 or less. Groups get a <code>position</code> in the order sent (see <a href="#group-order">Group order</a>).</td>
+</tr>
+<tr>
+<td><code>percentage</code></td>
+<td>integer</td>
+<td>Required for <code>ROLLOUT</code>. 0 to 100. Rollout values start as <code>null</code> in every environment.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 201:</strong> the created <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>500</code> the derived key already exists.</p>
+<h3 id="get-apitest-rolloutsid">GET /api/test-rollouts/{id}<a class="headerlink" href="#get-apitest-rolloutsid" title="Permanent link">&para;</a></h3>
+<p>Get one test or rollout, of either type.</p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h3 id="put-apitest-rolloutsid">PUT /api/test-rollouts/{id}<a class="headerlink" href="#put-apitest-rolloutsid" title="Permanent link">&para;</a></h3>
+<p>Update a test or rollout. A field left out keeps its stored value; <code>null</code> clears <code>description</code>, <code>group</code>, <code>variants</code> and <code>rolloutValues</code>. <code>variants</code> and <code>rolloutValues</code> replace the stored value as a whole, so send every group or environment, not only the changed part.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string or null</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>array of <a href="#condition">conditions</a></td>
+</tr>
+<tr>
+<td><code>flagIds</code></td>
+<td>array of string</td>
+</tr>
+<tr>
+<td><code>variants</code></td>
+<td>object or null; percentages are integers that add up to 100 or less</td>
+</tr>
+<tr>
+<td><code>rolloutValues</code></td>
+<td>object or null; <code>{ "development": value, "beta": value, "production": value }</code></td>
+</tr>
+<tr>
+<td><code>percentage</code></td>
+<td>integer, 0 to 100</td>
+</tr>
+<tr>
+<td><code>archived</code></td>
+<td>boolean; sets only the flag, without an <code>outcome</code> (to finish a test or rollout, use <a href="#post-apitest-rolloutsidcomplete">complete</a> or <a href="#post-apitest-rolloutsidarchive">abandon</a>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 200:</strong> the updated <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> not found. <code>409</code> <code>archived: false</code> on a completed or abandoned record, which cannot be reactivated.</p>
+<h3 id="delete-apitest-rolloutsid">DELETE /api/test-rollouts/{id}<a class="headerlink" href="#delete-apitest-rolloutsid" title="Permanent link">&para;</a></h3>
+<p>Delete a test or rollout of either type.</p>
+<p><strong>Response 200:</strong> <code>{ "success": true }</code></p>
+<p><strong>Errors:</strong> <code>500</code> if the record does not exist.</p>
+<h3 id="post-apitest-rolloutsidcomplete">POST /api/test-rollouts/{id}/complete<a class="headerlink" href="#post-apitest-rolloutsidcomplete" title="Permanent link">&para;</a></h3>
+<p>Complete a test or rollout: keep what it ships by baking it into every attached flag, then archive it with <code>outcome: "COMPLETED"</code>. It runs in one transaction and changes nothing if refused. The result is a draft until the next publish. The behavior is described for dashboard users in <a href="../../dashboard/ab-test/">Run an A/B Test</a> and <a href="../../dashboard/gradual-rollout/">Run a Gradual Rollout</a>.</p>
+<p><strong>Request body:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>winner</code></td>
+<td>string</td>
+<td>Required for a test: one of its group names. A rollout takes no <code>winner</code>; send <code>{}</code> or no body.</td>
+</tr>
+</tbody>
+</table>
+<p>For each attached flag, in each environment where the test or rollout supplies a value (the rollout value, or the winning group's value):</p>
+<ul>
+<li>With no entry conditions, the value becomes the environment's default.</li>
+<li>With entry conditions, a conditional variant with those conditions and the value is appended after the flag's existing conditional variants.</li>
+</ul>
+<p>Environments without a value are left alone. A completed rollout's <code>percentage</code> is set to 100.</p>
+<p>Completion is refused (<code>409</code>) when baking would change what some users get compared with the test or rollout at 100%:</p>
+<ul>
+<li>another active test or rollout on the same flag and environment is evaluated after this one and the value would become the default;</li>
+<li>another active test or rollout on the same flag and environment is evaluated before this one and the value would become a conditional variant;</li>
+<li>the value is not valid for the flag's type;</li>
+<li>a flag the bake would change is archived;</li>
+<li>the record is already archived, completed or abandoned;</li>
+<li>the app's config cannot be generated.</li>
+</ul>
+<p>The error message lists every flag and environment that blocked completion.</p>
+<p><strong>Response 200:</strong> the <code>TestRollout</code> with <code>archived: true</code>, <code>outcome: "COMPLETED"</code>, <code>completedAt</code> and, for a test, <code>winner</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> a test without a valid <code>winner</code>, or a rollout given one. <code>404</code> not found. <code>409</code> as above. The activity log records action <code>complete</code> with <code>changes.baked</code> listing each change.</p>
+<h3 id="post-apitest-rolloutsidarchive">POST /api/test-rollouts/{id}/archive<a class="headerlink" href="#post-apitest-rolloutsidarchive" title="Permanent link">&para;</a></h3>
+<p>Abandon a test or rollout: archive it with <code>outcome: "ABANDONED"</code> and bake nothing. Its flag variants leave the next published config, so users go back to what each flag serves without it. A rollout's <code>percentage</code> is set to 0. To keep the shipped value instead, use <a href="#post-apitest-rolloutsidcomplete"><code>POST /api/test-rollouts/{id}/complete</code></a>.</p>
+<p><strong>Request body (optional):</strong> <code>{ "type": "abandon" }</code>. <code>"cancel"</code> is accepted as an older spelling. <code>"complete"</code> is rejected with <code>400</code>.</p>
+<p><strong>Response 200:</strong> the <code>TestRollout</code> with <code>archived: true</code>, <code>archivedAt</code> and <code>outcome: "ABANDONED"</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> any other <code>type</code>. <code>404</code> not found. <code>409</code> already archived, completed or abandoned.</p>
+<h3 id="get-apitests">GET /api/tests<a class="headerlink" href="#get-apitests" title="Permanent link">&para;</a></h3>
+<p>List an app's tests (<code>type</code> <code>TEST</code>), including archived ones, newest first.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing.</p>
+<h3 id="post-apitests">POST /api/tests<a class="headerlink" href="#post-apitests" title="Permanent link">&para;</a></h3>
+<p>Create a test from a group count and a traffic split.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appId</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>Required, unique per app.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>Optional.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+<td>Optional dashboard-only label.</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>array</td>
+<td>Required (may be empty). Entry <a href="#condition">conditions</a>.</td>
+</tr>
+<tr>
+<td><code>variantCount</code></td>
+<td>integer</td>
+<td>Required, at least 2.</td>
+</tr>
+<tr>
+<td><code>trafficSplit</code></td>
+<td>array of number</td>
+<td>Required. One percentage per group, adding up to exactly 100. Use whole numbers from 0 to 100: the API checks only the sum, and publishing refuses anything else.</td>
+</tr>
+<tr>
+<td><code>variantNames</code></td>
+<td>array of string</td>
+<td>Required. One unique, non-empty name per group.</td>
+</tr>
+</tbody>
+</table>
+<p>Groups are stored in the order of <code>variantNames</code>, each with its <code>percentage</code>, a <code>position</code>, and <code>null</code> values in every environment. <code>flagIds</code> starts empty.</p>
+<p><strong>Response 201:</strong> the created <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body, a split that doesn't add up to 100, mismatched lengths, or empty or repeated names. <code>500</code> the key exists.</p>
+<h3 id="get-apitestsid">GET /api/tests/{id}<a class="headerlink" href="#get-apitestsid" title="Permanent link">&para;</a></h3>
+<p>Get one test. Rollouts are not found here.</p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h3 id="put-apitestsid">PUT /api/tests/{id}<a class="headerlink" href="#put-apitestsid" title="Permanent link">&para;</a></h3>
+<p>Update a test. Fields: <code>name</code>, <code>description</code> (string or null), <code>conditions</code>, <code>variants</code> (replaces all groups; percentages are integers adding up to 100 or less), <code>flagIds</code>, <code>archived</code> (sets only the flag; to finish a test, use <a href="#post-apitest-rolloutsidcomplete">complete or abandon</a>). Omitted fields keep their values.</p>
+<p><strong>Response 200:</strong> the updated <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> not found. <code>409</code> <code>archived: false</code> on a completed or abandoned test.</p>
+<h3 id="delete-apitestsid">DELETE /api/tests/{id}<a class="headerlink" href="#delete-apitestsid" title="Permanent link">&para;</a></h3>
+<p>Delete a test.</p>
+<p><strong>Response 200:</strong> <code>{ "success": true }</code></p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h3 id="get-apirollouts">GET /api/rollouts<a class="headerlink" href="#get-apirollouts" title="Permanent link">&para;</a></h3>
+<p>List an app's rollouts (<code>type</code> <code>ROLLOUT</code>), including archived ones, newest first.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing.</p>
+<h3 id="post-apirollouts">POST /api/rollouts<a class="headerlink" href="#post-apirollouts" title="Permanent link">&para;</a></h3>
+<p>Create a rollout.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appId</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td>string</td>
+<td>Required, unique per app.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>Optional.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>string or null</td>
+<td>Optional dashboard-only label.</td>
+</tr>
+<tr>
+<td><code>conditions</code></td>
+<td>array</td>
+<td>Required (may be empty). Entry <a href="#condition">conditions</a>.</td>
+</tr>
+<tr>
+<td><code>percentage</code></td>
+<td>integer</td>
+<td>Required. 0 to 100.</td>
+</tr>
+</tbody>
+</table>
+<p>Rollout values start as <code>null</code> in every environment, and <code>flagIds</code> starts empty.</p>
+<p><strong>Response 201:</strong> the created <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>500</code> the key exists.</p>
+<h3 id="get-apirolloutsid">GET /api/rollouts/{id}<a class="headerlink" href="#get-apirolloutsid" title="Permanent link">&para;</a></h3>
+<p>Get one rollout. Tests are not found here.</p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h3 id="put-apirolloutsid">PUT /api/rollouts/{id}<a class="headerlink" href="#put-apirolloutsid" title="Permanent link">&para;</a></h3>
+<p>Update a rollout. Fields: <code>name</code>, <code>description</code> (string or null), <code>conditions</code>, <code>percentage</code> (integer 0 to 100), <code>rolloutValues</code> (any of <code>development</code>, <code>beta</code>, <code>production</code>; replaces the stored object), <code>flagIds</code>, <code>archived</code> (sets only the flag; to finish a rollout, use <a href="#post-apitest-rolloutsidcomplete">complete or abandon</a>). Omitted fields keep their values.</p>
+<p><strong>Response 200:</strong> the updated <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> not found. <code>409</code> <code>archived: false</code> on a completed or abandoned rollout.</p>
+<h3 id="put-apirolloutsidpercentage">PUT /api/rollouts/{id}/percentage<a class="headerlink" href="#put-apirolloutsidpercentage" title="Permanent link">&para;</a></h3>
+<p>Set only a rollout's percentage, as the dashboard slider does.</p>
+<p><strong>Request body:</strong> <code>{ "percentage": 50 }</code>, a whole number from 0 to 100.</p>
+<p><strong>Response 200:</strong> the updated <code>TestRollout</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> not a whole number from 0 to 100. <code>404</code> not found.</p>
+<h3 id="delete-apirolloutsid">DELETE /api/rollouts/{id}<a class="headerlink" href="#delete-apirolloutsid" title="Permanent link">&para;</a></h3>
+<p>Delete a rollout.</p>
+<p><strong>Response 200:</strong> <code>{ "success": true }</code></p>
+<p><strong>Errors:</strong> <code>404</code> not found.</p>
+<h2 id="config">Config<a class="headerlink" href="#config" title="Permanent link">&para;</a></h2>
+<h3 id="post-apiconfigvalidate">POST /api/config/validate<a class="headerlink" href="#post-apiconfigvalidate" title="Permanent link">&para;</a></h3>
+<p>Check an app's current draft without publishing.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "..." }</code></p>
+<p><strong>Response 200:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"flagKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string (optional)"</span><span class="w"> </span><span class="p">}],</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"warnings"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"flagKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string (optional)"</span><span class="w"> </span><span class="p">}]</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>Errors block publishing; warnings don't. <a href="../../dashboard/publishing/#validation-errors-and-what-they-mean">Publish Your Changes</a> explains each check.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> app not found.</p>
+<h3 id="post-apiconfiggenerate">POST /api/config/generate<a class="headerlink" href="#post-apiconfiggenerate" title="Permanent link">&para;</a></h3>
+<p>Build the config artifact from the current draft without publishing or signing it.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "..." }</code></p>
+<p><strong>Response 200:</strong> the artifact as described in <a href="../config-artifact/">Config Artifact</a>, with <code>config_version</code> and <code>published_at</code> set to empty strings; publishing assigns them.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> app not found.</p>
+<h3 id="post-apiconfigpublish">POST /api/config/publish<a class="headerlink" href="#post-apiconfigpublish" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> <a href="#rate-limiting">Rate limited.</a> Validate, version, sign and upload an app's config.</p>
+<p><strong>Request body:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"appId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"changelog"</span><span class="p">:</span><span class="w"> </span><span class="s2">"What changed and why"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><code>changelog</code> must not be empty.</p>
+<p>The server:</p>
+<ol>
+<li>Generates the config from the database and validates it. Any blocking error stops the publish with <code>400</code> before anything is written.</li>
+<li>Ensures the app has an <code>ACTIVE</code> and a <code>STANDBY</code> signing key, promoting or minting keys if needed.</li>
+<li>Reserves the next version (<code>YYYY-MM-DD.N</code>, UTC date) in the publish ledger, under a per-app database lock.</li>
+<li>Serializes the config once and signs those bytes with a detached JWS (RS256).</li>
+<li>Uploads <code>&lt;identifier&gt;/config.json.sig</code>, then <code>&lt;identifier&gt;/config.json</code>, with the headers and metadata listed in <a href="../../developers/admin/production-deployment/#object-storage-s3">Object storage</a>.</li>
+<li>Writes an archive copy at <code>&lt;identifier&gt;/config-&lt;version&gt;.json</code>, used to decode fingerprints. A failure here is logged and does not fail the publish.</li>
+<li>Records the publish time on every published flag.</li>
+</ol>
+<p>If an upload fails before <code>config.json</code> is written, the server deletes the signature it uploaded and releases the reserved version. The previous <code>config.json</code> is then left without a signature, so apps keep their cached config until the next successful publish.</p>
+<p><strong>Response 200:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-03.2"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"publishedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-03T14:05:09.123Z"</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"keyId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;kid&gt;"</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">"signed"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Configuration published and signed successfully"</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Response 400 (invalid config):</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Configuration is invalid and cannot be published"</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="nt">"details"</span><span class="p">:</span><span class="w"> </span><span class="s2">"messages joined with '; '"</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="nt">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"flagKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string (optional)"</span><span class="w"> </span><span class="p">}],</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="nt">"warnings"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"flagKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string (optional)"</span><span class="w"> </span><span class="p">}]</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Errors:</strong> <code>400</code> invalid body or config. <code>404</code> app not found. <code>429</code> rate limited. <code>500</code> <code>{ "error": "Failed to publish configuration" }</code> for any other failure (storage, signing, database); see <a href="../troubleshooting/#publishing-fails">Troubleshooting</a>. A <code>500</code> doesn't always mean nothing was published: if a database write fails after <code>config.json</code> was uploaded, the new version is live. Check <a href="#post-apiconfighistory"><code>POST /api/config/history</code></a> before you retry, or the retry publishes a second version.</p>
+<h3 id="post-apiconfigpublished">POST /api/config/published<a class="headerlink" href="#post-apiconfigpublished" title="Permanent link">&para;</a></h3>
+<p>Read the app's live <code>config.json</code> from storage, for comparing against the draft.</p>
+<p><strong>Request body:</strong> <code>{ "appIdentifier": "..." }</code></p>
+<p><strong>Response 200:</strong> <code>{ "config": {...}, "lastModified": "ISO 8601", "etag": "string" }</code>. If nothing is published yet: <code>{ "config": null, "message": "No published configuration found" }</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>429</code> rate limited (it shares the <a href="#rate-limiting">publish limit</a>). <code>500</code> storage read failed for another reason.</p>
+<h3 id="post-apiconfigdownload">POST /api/config/download<a class="headerlink" href="#post-apiconfigdownload" title="Permanent link">&para;</a></h3>
+<p>Download the live <code>config.json</code> as a file.</p>
+<p><strong>Request body:</strong> <code>{ "appIdentifier": "..." }</code></p>
+<p><strong>Response 200:</strong> pretty-printed JSON with <code>Content-Disposition: attachment; filename="&lt;identifier&gt;-v&lt;version&gt;.json"</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>500</code> if the object does not exist or storage fails.</p>
+<h3 id="post-apiconfighistory">POST /api/config/history<a class="headerlink" href="#post-apiconfighistory" title="Permanent link">&para;</a></h3>
+<p>List an app's publishes, newest first.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "...", "limit": 10 }</code>. <code>limit</code> is optional and defaults to 10.</p>
+<p><strong>Response 200:</strong> an array of:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>string</td>
+<td><code>YYYY-MM-DD.N</code>.</td>
+</tr>
+<tr>
+<td><code>publishedAt</code></td>
+<td>string</td>
+<td>ISO 8601.</td>
+</tr>
+<tr>
+<td><code>publishedBy</code></td>
+<td>string</td>
+<td>Publisher's email, <code>system</code> for the initial config, or <code>System</code> if unknown.</td>
+</tr>
+<tr>
+<td><code>changelog</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>flagCount</code></td>
+<td>number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>changes</code></td>
+<td>array, optional</td>
+<td><code>{ "type": "flag", "action": "added" \| "modified" \| "removed", "key": "...", "name": "..." }</code>. Changed tests and rollouts are listed too, also with <code>"type": "flag"</code> (a known issue), so <code>key</code> may name a test or rollout.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Errors:</strong> <code>400</code> invalid body.</p>
+<h3 id="post-apiconfigdecode">POST /api/config/decode<a class="headerlink" href="#post-apiconfigdecode" title="Permanent link">&para;</a></h3>
+<p>Decode a <a href="../config-fingerprint/">config fingerprint</a> reported by an app into the flag values it was using.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "...", "code": "&lt;fingerprint&gt;" }</code></p>
+<p>The version inside the fingerprint selects the artifact: the archive copy <code>&lt;identifier&gt;/config-&lt;version&gt;.json</code>, or the live <code>config.json</code> if it has that version.</p>
+<p><strong>Response 200:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-07-03.2"</span><span class="p">,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production"</span><span class="p">,</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">"publishedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span><span class="p">,</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">"appIdentifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="nt">"flags"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="nt">"store/new_paywall"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bool"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production default"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">}</span>
+</code></pre></div>
+<p>Each flag resolves to its <code>type</code>, the <code>value</code> the device saw and the <code>reason</code> it got that value: <code>"&lt;env&gt; default"</code>, <code>"conditional variant (order N)"</code>, <code>"test \"&lt;key&gt;\" group \"&lt;group&gt;\""</code>, <code>"rollout \"&lt;key&gt;\""</code> or <code>"unrecognized variant (order N)"</code>.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>401</code> not signed in. <code>404</code> app not found, or no artifact for that version (only versions published with archiving can be decoded). <code>422</code> the fingerprint is malformed or doesn't match the artifact.</p>
+<h2 id="bootstrap-files">Bootstrap files<a class="headerlink" href="#bootstrap-files" title="Permanent link">&para;</a></h2>
+<p>These routes produce the bootstrap file an app ships with: the config URL, the trusted public keys and the fetch policy. How each SDK uses it is covered in <a href="../../developers/swift/installation/">Swift installation</a> and <a href="../../developers/android/installation/">Android installation</a>.</p>
+<p>Before building the key list, the server makes sure the app has an <code>ACTIVE</code> key and at least one <code>STANDBY</code> key, promoting the oldest standby or minting keys as needed. Minting needs <a href="../../developers/admin/configuration/#signing-key-protection">signing-key protection</a>. The list holds the <code>ACTIVE</code> key first, then every <code>STANDBY</code> key; <code>RETIRED</code> keys are left out.</p>
+<h3 id="get-apibootstrapplist">GET /api/bootstrap/plist<a class="headerlink" href="#get-apibootstrapplist" title="Permanent link">&para;</a></h3>
+<p>Download <code>BuntingConfig.plist</code> for the Swift SDK.</p>
+<p><strong>Query:</strong> <code>appId</code> or <code>appIdentifier</code> (one is required).</p>
+<p><strong>Response 200:</strong> <code>application/x-plist</code>, <code>Content-Disposition: attachment; filename="BuntingConfig.plist"</code>, <code>Cache-Control: private, no-cache</code>. Keys:</p>
+<ul>
+<li><code>endpoint_url</code>: the app's <code>artifactUrl</code>.</li>
+<li><code>public_keys</code>: array of <code>{ kid, pem }</code>.</li>
+<li><code>fetch_policy</code>: the app's <code>{ min_interval_seconds, hard_ttl_days }</code>. If the app's stored policy lacks a value, <code>min_interval_seconds</code> defaults to 21600 and <code>hard_ttl_days</code> to 7.</li>
+</ul>
+<p><strong>Errors:</strong> <code>400</code> neither parameter. <code>404</code> app not found. <code>500</code> the keys could not be ensured, for example because no signing-key protection is configured.</p>
+<h3 id="options-apibootstrapplist">OPTIONS /api/bootstrap/plist<a class="headerlink" href="#options-apibootstrapplist" title="Permanent link">&para;</a></h3>
+<p>CORS preflight. Returns <code>200</code> with <code>Access-Control-Allow-Origin: *</code> and <code>Access-Control-Allow-Methods: GET</code>. Like every non-public route, it still requires a signed-in identity.</p>
+<h3 id="get-apibootstrapjson">GET /api/bootstrap/json<a class="headerlink" href="#get-apibootstrapjson" title="Permanent link">&para;</a></h3>
+<p>Download <code>bunting_config.json</code>, the platform-neutral bootstrap document the Android SDK uses.</p>
+<p><strong>Query:</strong> <code>appId</code> or <code>appIdentifier</code> (one is required).</p>
+<p><strong>Response 200:</strong> <code>application/json</code>, <code>Content-Disposition: attachment; filename="bunting_config.json"</code>, <code>Cache-Control: private, no-cache</code>, <code>Access-Control-Allow-Origin: *</code>. Same content as the plist, plus <code>app_identifier</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"app_identifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-app"</span><span class="p">,</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"endpoint_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://cdn.example.com/my-app/config.json"</span><span class="p">,</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">"public_keys"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"kid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;kid&gt;"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pem"</span><span class="p">:</span><span class="w"> </span><span class="s2">"-----BEGIN PUBLIC KEY-----\n..."</span><span class="w"> </span><span class="p">}],</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="nt">"fetch_policy"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"min_interval_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mi">21600</span><span class="p">,</span><span class="w"> </span><span class="nt">"hard_ttl_days"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Errors:</strong> as for the plist.</p>
+<h3 id="options-apibootstrapjson">OPTIONS /api/bootstrap/json<a class="headerlink" href="#options-apibootstrapjson" title="Permanent link">&para;</a></h3>
+<p>CORS preflight, as for the plist.</p>
+<h2 id="signing-keys">Signing keys<a class="headerlink" href="#signing-keys" title="Permanent link">&para;</a></h2>
+<p>Each key has a <code>status</code>: <code>ACTIVE</code> (exactly one per app; signs publishes), <code>STANDBY</code> (trusted by apps through bootstrap files, not signing) or <code>RETIRED</code> (left out of bootstrap files, can never be activated again, and the only status that can be deleted). A key's <code>kid</code> is 32 lowercase hex characters, unique on the instance. Rotation and recovery procedures are in <a href="../../developers/admin/key-management/">Signing Keys &amp; Security Operations</a>.</p>
+<p>Private keys are never returned, except passphrase-encrypted by <a href="#post-apikeysexport"><code>POST /api/keys/export</code></a>.</p>
+<h3 id="get-apikeys">GET /api/keys<a class="headerlink" href="#get-apikeys" title="Permanent link">&para;</a></h3>
+<p>List an app's keys: <code>ACTIVE</code> first, then <code>STANDBY</code>, then <code>RETIRED</code>, newest first within each.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Response 200:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"app"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My App"</span><span class="p">,</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">"keys"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"publicKey"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PEM"</span><span class="p">,</span><span class="w"> </span><span class="nt">"algorithm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACTIVE"</span><span class="p">,</span><span class="w"> </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing. <code>404</code> app not found.</p>
+<h3 id="post-apikeys">POST /api/keys<a class="headerlink" href="#post-apikeys" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Generate a new RSA-2048 key pair as <code>STANDBY</code>. The private key is encrypted before it is stored.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "..." }</code></p>
+<p><strong>Response 201:</strong> <code>{ "kid", "publicKey", "algorithm": "RS256", "status": "STANDBY", "createdAt", "message": "Signing key created successfully" }</code></p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> app not found.</p>
+<h3 id="put-apikeys">PUT /api/keys<a class="headerlink" href="#put-apikeys" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Rotate: activate a <code>STANDBY</code> key. The previous <code>ACTIVE</code> key becomes <code>STANDBY</code> in the same transaction. Same effect as <code>PUT /api/keys/{id}</code> with <code>{ "status": "ACTIVE" }</code>.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "...", "newKeyId": "&lt;kid&gt;" }</code></p>
+<p><strong>Response 200:</strong> <code>{ "message": "Key rotation completed successfully", "activeKeyId": "&lt;kid&gt;", "previousActiveKeyId": "&lt;kid&gt; or null" }</code></p>
+<p><strong>Errors:</strong> <code>400</code> invalid body. <code>404</code> app or key not found. <code>409</code> the key is <code>RETIRED</code>.</p>
+<h3 id="get-apikeysid">GET /api/keys/{id}<a class="headerlink" href="#get-apikeysid" title="Permanent link">&para;</a></h3>
+<p>Get one key. <code>{id}</code> is the key's <code>kid</code>.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Response 200:</strong> <code>{ "key": { "id", "kid", "publicKey", "algorithm", "status", "createdAt", "app": { "id", "name", "identifier" } } }</code></p>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing. <code>404</code> not found.</p>
+<h3 id="put-apikeysid">PUT /api/keys/{id}<a class="headerlink" href="#put-apikeysid" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Change a key's status. <code>{id}</code> is the <code>kid</code>.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Request body:</strong> <code>{ "status": "ACTIVE" }</code> or <code>{ "status": "RETIRED" }</code>.</p>
+<table>
+<thead>
+<tr>
+<th><code>status</code></th>
+<th>Allowed from</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ACTIVE</code></td>
+<td><code>STANDBY</code></td>
+<td>The key signs from now on; the previous <code>ACTIVE</code> key becomes <code>STANDBY</code>.</td>
+</tr>
+<tr>
+<td><code>RETIRED</code></td>
+<td><code>STANDBY</code></td>
+<td>The key leaves bootstrap files and can never be activated again.</td>
+</tr>
+</tbody>
+</table>
+<p><code>STANDBY</code> cannot be set directly. Setting the status a key already has changes nothing.</p>
+<p><strong>Response 200:</strong> <code>{ "message": "Signing key activated" | "Signing key retired", "keyId", "status", "previousActiveKeyId" }</code> (<code>previousActiveKeyId</code> only when activating).</p>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing or invalid status. <code>404</code> not found. <code>409</code> activating a <code>RETIRED</code> key or retiring the <code>ACTIVE</code> key.</p>
+<h3 id="delete-apikeysid">DELETE /api/keys/{id}<a class="headerlink" href="#delete-apikeysid" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Delete a <code>RETIRED</code> key. The private key is destroyed; export it first if you might need it. <code>{id}</code> is the <code>kid</code>.</p>
+<p><strong>Query:</strong> <code>appId</code> (required).</p>
+<p><strong>Response 200:</strong> <code>{ "message": "Signing key deleted successfully", "keyId": "&lt;kid&gt;" }</code></p>
+<p><strong>Errors:</strong> <code>400</code> <code>appId</code> missing. <code>404</code> not found. <code>409</code> the key is <code>ACTIVE</code> or <code>STANDBY</code>.</p>
+<h3 id="post-apikeysexport">POST /api/keys/export<a class="headerlink" href="#post-apikeysexport" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Export a private key, encrypted with a passphrase, for backup or for import into another instance. The response is a download (<code>Content-Disposition: attachment; filename="bunting-key-&lt;identifier&gt;-&lt;kid&gt;.json"</code>, <code>Cache-Control: no-store</code>). The format is described in <a href="../../developers/admin/key-management/#export-and-import-keys">Export and import</a>.</p>
+<p><strong>Request body:</strong> <code>{ "keyId": "&lt;kid&gt;", "passphrase": "at least 12 characters" }</code></p>
+<p><strong>Response 200:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bunting-signing-key"</span><span class="p">,</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="nt">"formatVersion"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">"appIdentifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span><span class="nt">"kid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span><span class="nt">"algorithm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="p">,</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACTIVE"</span><span class="p">,</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span><span class="p">,</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="nt">"kdf"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"scrypt"</span><span class="p">,</span><span class="w"> </span><span class="nt">"N"</span><span class="p">:</span><span class="w"> </span><span class="mi">131072</span><span class="p">,</span><span class="w"> </span><span class="nt">"r"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="nt">"p"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"salt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"base64"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="nt">"cipher"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aes-256-gcm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"iv"</span><span class="p">:</span><span class="w"> </span><span class="s2">"base64"</span><span class="p">,</span><span class="w"> </span><span class="nt">"tag"</span><span class="p">:</span><span class="w"> </span><span class="s2">"base64"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span><span class="nt">"ciphertext"</span><span class="p">:</span><span class="w"> </span><span class="s2">"base64"</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Errors:</strong> <code>400</code> invalid body or a passphrase under 12 characters. <code>404</code> key not found.</p>
+<h3 id="post-apikeysimport">POST /api/keys/import<a class="headerlink" href="#post-apikeysimport" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Import an exported key into an app as <code>STANDBY</code>, keeping its <code>kid</code>. Activate it afterwards with <a href="#put-apikeysid"><code>PUT /api/keys/{id}</code></a>.</p>
+<p><strong>Request body:</strong> <code>{ "appId": "...", "passphrase": "at least 12 characters", "envelope": { "...": "the export file, unchanged" } }</code></p>
+<p><strong>Response 201:</strong> <code>{ "kid", "publicKey", "algorithm": "RS256", "status": "STANDBY", "createdAt", "message": "Signing key imported as standby" }</code></p>
+<p><strong>Errors:</strong> <code>400</code> invalid envelope, KDF parameters out of range, wrong passphrase, a tampered file, or a key that is not RSA of at least 2048 bits. <code>404</code> app not found. <code>409</code> a key with the same <code>kid</code> or the same key material already exists on this instance.</p>
+<h3 id="get-apikeyspublic">GET /api/keys/public<a class="headerlink" href="#get-apikeyspublic" title="Permanent link">&para;</a></h3>
+<p>List an app's trusted public keys: the same set as the bootstrap files.</p>
+<p><strong>Query:</strong> <code>appId</code> or <code>appIdentifier</code> (one is required).</p>
+<p><strong>Response 200</strong> (<code>Cache-Control: public, max-age=3600, stale-while-revalidate=86400</code>, <code>Access-Control-Allow-Origin: *</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">"app_identifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nt">"keys"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"kid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pem"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"algorithm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RS256"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACTIVE"</span><span class="p">,</span><span class="w"> </span><span class="nt">"active"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span><span class="nt">"key_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">  </span><span class="nt">"active_keys"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">  </span><span class="nt">"generated_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="p">}</span>
+</code></pre></div>
+<p>Despite the public cache and CORS headers, this route requires a signed-in identity, and no SDK calls it.</p>
+<p><strong>Errors:</strong> <code>400</code> neither parameter. <code>404</code> app not found or no trusted keys.</p>
+<h3 id="options-apikeyspublic">OPTIONS /api/keys/public<a class="headerlink" href="#options-apikeyspublic" title="Permanent link">&para;</a></h3>
+<p>CORS preflight. Returns <code>200</code> with <code>Access-Control-Allow-Origin: *</code> and <code>Access-Control-Allow-Methods: GET</code>. Like every non-public route, it still requires a signed-in identity.</p>
+<h2 id="users-and-access">Users and access<a class="headerlink" href="#users-and-access" title="Permanent link">&para;</a></h2>
+<h3 id="get-apime">GET /api/me<a class="headerlink" href="#get-apime" title="Permanent link">&para;</a></h3>
+<p>The caller's identity and role, resolved exactly as authorization resolves them. Any signed-in user.</p>
+<p><strong>Response 200</strong> (<code>Cache-Control: private, no-store</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"email"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ADMIN"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string or null"</span><span class="p">,</span><span class="w"> </span><span class="nt">"image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string or null"</span><span class="p">,</span><span class="w"> </span><span class="nt">"authMode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"oidc"</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p><code>name</code> and <code>image</code> come from the user record, which exists only for users who signed in through <code>oidc</code> mode. <code>authMode</code> is <code>oidc</code> or <code>proxy</code>.</p>
+<p><strong>Errors:</strong> <code>401</code> not signed in.</p>
+<h3 id="get-apiusers">GET /api/users<a class="headerlink" href="#get-apiusers" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> List users who have signed in through <code>oidc</code> mode, newest first.</p>
+<p><strong>Response 200:</strong> an array of <code>{ "id", "email", "name", "image", "role", "createdAt", "lastActiveAt" }</code>.</p>
+<h3 id="patch-apiusers">PATCH /api/users<a class="headerlink" href="#patch-apiusers" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Change a user's stored role.</p>
+<p><strong>Request body:</strong> <code>{ "userId": "...", "role": "ADMIN" | "DEVELOPER" }</code></p>
+<p>The stored role is not what authorization uses: in <code>oidc</code> mode each sign-in resets it from the access list, and in <code>proxy</code> mode it is never read. To change what someone can do, change their <a href="#post-apiaccess-list">access list</a> entry. See <a href="../../developers/admin/authentication/#changing-a-role">Changing a role</a>.</p>
+<p><strong>Response 200:</strong> the updated user.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body, or an admin demoting themselves. <code>404</code> user not found.</p>
+<h3 id="get-apiaccess-list">GET /api/access-list<a class="headerlink" href="#get-apiaccess-list" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> List access-list entries, newest first, with <code>createdBy</code> (<code>id</code>, <code>email</code>, <code>name</code>).</p>
+<p><strong>Response 200:</strong> an array of:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td><code>EMAIL</code> or <code>DOMAIN</code>.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>string</td>
+<td><code>user@example.com</code> or <code>@example.com</code>, lowercase.</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>string</td>
+<td><code>ADMIN</code> or <code>DEVELOPER</code>.</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>string</td>
+<td>ISO 8601.</td>
+</tr>
+<tr>
+<td><code>createdBy</code></td>
+<td>object or null</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apiaccess-list">POST /api/access-list<a class="headerlink" href="#post-apiaccess-list" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Add an entry.</p>
+<p><strong>Request body:</strong> <code>{ "type": "EMAIL" | "DOMAIN", "value": "...", "role": "ADMIN" | "DEVELOPER" }</code>. An <code>EMAIL</code> value must contain <code>@</code>; a <code>DOMAIN</code> value must start with <code>@</code>. Values are stored lowercase.</p>
+<p><strong>Response 200:</strong> the created entry.</p>
+<p><strong>Errors:</strong> <code>400</code> invalid body, bad format, or <code>{ "error": "Entry already exists" }</code>.</p>
+<h3 id="delete-apiaccess-list">DELETE /api/access-list<a class="headerlink" href="#delete-apiaccess-list" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Remove an entry. This does not end sessions that are already signed in; see <a href="../../developers/admin/authentication/#revoking-access">Revoking access</a>.</p>
+<p><strong>Query:</strong> <code>id</code> (required).</p>
+<p><strong>Response 200:</strong> <code>{ "success": true }</code></p>
+<p><strong>Errors:</strong> <code>400</code> <code>id</code> missing. <code>500</code> no entry with that ID.</p>
+<h3 id="get-apiactivity">GET /api/activity<a class="headerlink" href="#get-apiactivity" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only.</strong> Read the change trail: who created, changed, archived, completed or deleted flags, tests, rollouts, apps, signing keys, users and access-list entries. It is separate from the publish history.</p>
+<p><strong>Query (all optional):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>appId</code></td>
+<td>Only this app's entries.</td>
+</tr>
+<tr>
+<td><code>entityType</code></td>
+<td><code>flag</code>, <code>test</code>, <code>rollout</code>, <code>app</code>, <code>signing_key</code>, <code>user</code> or <code>access_list</code>.</td>
+</tr>
+<tr>
+<td><code>entityId</code></td>
+<td>One entity's history; pair it with <code>entityType</code>.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>Default 100, at most 500. A missing, zero or non-numeric value gives 100.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Response 200:</strong> newest first, an array of:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>actor</code></td>
+<td>string</td>
+<td>The signed-in user's email, or <code>unknown</code> if it couldn't be resolved.</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>string</td>
+<td><code>create</code>, <code>update</code>, <code>delete</code>, <code>archive</code>, <code>unarchive</code>, <code>complete</code>, <code>abandon</code>, <code>activate</code>, <code>retire</code>, <code>export</code> or <code>import</code>.</td>
+</tr>
+<tr>
+<td><code>entityType</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>entityId</code></td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>appId</code></td>
+<td>string or null</td>
+<td><code>null</code> for users and access-list entries.</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>string or null</td>
+<td>One-line description.</td>
+</tr>
+<tr>
+<td><code>changes</code></td>
+<td>object or null</td>
+<td>Extra detail, such as the baked values of a completion.</td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>string</td>
+<td>ISO 8601.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h2>
+<h3 id="get-apihealth">GET /api/health<a class="headerlink" href="#get-apihealth" title="Permanent link">&para;</a></h3>
+<p>Liveness and database check. Public: no sign-in needed. Runs <code>SELECT 1</code>.</p>
+<p><strong>Response 200:</strong> <code>{ "status": "ok", "db": "up" }</code></p>
+<p><strong>Response 503:</strong> <code>{ "status": "degraded", "db": "down" }</code>. The body never includes connection details.</p>
+<h3 id="get-apiauthnextauth">GET /api/auth/{...nextauth}<a class="headerlink" href="#get-apiauthnextauth" title="Permanent link">&para;</a></h3>
+<p>The Auth.js endpoints that run sign-in in <code>oidc</code> mode: sign-in pages and redirects (<code>/api/auth/signin</code>), provider callbacks (<code>/api/auth/callback/&lt;provider&gt;</code>), <code>/api/auth/session</code>, <code>/api/auth/csrf</code>, <code>/api/auth/providers</code> and the sign-out page. Public. Their behavior is Auth.js's own; see <a href="../../developers/admin/authentication/">Authentication &amp; Access Control</a>.</p>
+<h3 id="post-apiauthnextauth">POST /api/auth/{...nextauth}<a class="headerlink" href="#post-apiauthnextauth" title="Permanent link">&para;</a></h3>
+<p>The Auth.js form posts: starting a sign-in (<code>/api/auth/signin/&lt;provider&gt;</code>), callbacks that post back, and <code>/api/auth/signout</code>. Public.</p>
+<h3 id="get-apicryptotest">GET /api/crypto/test<a class="headerlink" href="#get-apicryptotest" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only</strong>, and <code>404</code> in production. A development check of key generation and signing.</p>
+<p><strong>Query:</strong> <code>type</code> is <code>full</code> (default, an end-to-end sign-and-verify run), <code>keygen</code>, or <code>publickeys</code> (creates a temporary app, checks key distribution, then deletes it).</p>
+<p><strong>Response 200:</strong> a test report with a <code>timestamp</code>; <code>full</code> adds <code>summary.overallSuccess</code>.</p>
+<h3 id="post-apicryptotest">POST /api/crypto/test<a class="headerlink" href="#post-apicryptotest" title="Permanent link">&para;</a></h3>
+<p><strong>Admin only</strong>, and <code>404</code> in production. Checks the header format of a compact JWS. It does not verify the signature.</p>
+<p><strong>Request body:</strong> <code>{ "jws": "..." }</code></p>
+<p><strong>Response 200:</strong> <code>{ "formatValidation": {...}, "timestamp": "ISO 8601" }</code></p>
+<p><strong>Errors:</strong> <code>400</code> <code>jws</code> missing.</p>
+<h2 id="shared-types">Shared types<a class="headerlink" href="#shared-types" title="Permanent link">&para;</a></h2>
+<h3 id="condition">Condition<a class="headerlink" href="#condition" title="Permanent link">&para;</a></h3>
+<p>Used in flag variants and as test and rollout entry conditions. All conditions in a list must match (AND).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app_version"</span><span class="p">,</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">  </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"greater_than_or_equal"</span><span class="p">,</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"2.0.0"</span><span class="p">]</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>type</code>: <code>app_version</code>, <code>os_version</code>, <code>build_number</code>, <code>platform</code>, <code>device_class</code>, <code>device_model</code>, <code>region</code>, <code>language</code> or <code>custom_attribute</code>.</li>
+<li><code>operator</code>: <code>equals</code>, <code>does_not_equals</code>, <code>in</code>, <code>not_in</code>, <code>greater_than</code>, <code>less_than</code>, <code>greater_than_or_equal</code>, <code>less_than_or_equal</code>, <code>between</code> or <code>custom</code>.</li>
+<li><code>values</code>: strings. For <code>custom_attribute</code>, <code>values[0]</code> is the attribute name.</li>
+</ul>
+<p>Which operators apply to which types, and how the SDKs compare values, is defined in <a href="../config-artifact/">Config Artifact</a>. Test and rollout routes keep only these three fields; flag variants store conditions as sent (the dashboard adds an <code>id</code>).</p>
+<h3 id="variant">Variant<a class="headerlink" href="#variant" title="Permanent link">&para;</a></h3>
+<p>An element of a flag's per-environment <code>variants</code> array. Every stored element is published as a conditional variant; test and rollout variants in the artifact come from the tests and rollouts attached to the flag, not from this array.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"conditional"</span><span class="p">,</span><span class="w"> </span><span class="nt">"order"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"platform"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"in"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ios"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>type</code>: send <code>conditional</code>. The server requires at least one condition only when <code>type</code> is <code>conditional</code>, and publishing does not check again, so a variant sent without <code>type</code> and without conditions would publish as a variant that matches everyone.</li>
+<li><code>order</code>: evaluation position; the first matching variant wins.</li>
+<li><code>conditions</code>: <a href="#condition">conditions</a>, all of which must match.</li>
+<li><code>value</code>: the value served when the variant matches.</li>
+</ul>
+<p>The dashboard also stores <code>id</code> and <code>name</code> on each variant; they are not published. How variants appear in the artifact is described in <a href="../config-artifact/">Config Artifact</a>.</p>
+<h3 id="testrollout">TestRollout<a class="headerlink" href="#testrollout" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">  </span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string or null"</span><span class="p">,</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">  </span><span class="nt">"group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string or null"</span><span class="p">,</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TEST"</span><span class="p">,</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">  </span><span class="nt">"salt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w">  </span><span class="nt">"conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">  </span><span class="nt">"variants"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"control"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="nt">"position"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"development"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"beta"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"production"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="w">  </span><span class="nt">"percentage"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="w">  </span><span class="nt">"rolloutValues"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="w">  </span><span class="nt">"flagIds"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;flag id&gt;"</span><span class="p">],</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a><span class="w">  </span><span class="nt">"archived"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a><span class="w">  </span><span class="nt">"archivedAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="w">  </span><span class="nt">"outcome"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="w">  </span><span class="nt">"completedAt"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="w">  </span><span class="nt">"winner"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="w">  </span><span class="nt">"appId"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span>
+<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="w">  </span><span class="nt">"createdAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span><span class="p">,</span>
+<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="w">  </span><span class="nt">"updatedAt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ISO 8601"</span>
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>variants</code> is set for tests: group name to <code>{ percentage, position, values }</code>. <code>values</code> is keyed by environment; each entry is either a map of flag ID to value, or a single value (not an object or array) used for every attached flag. A group without a value for a flag in an environment is left out of that flag's test variant there, so its users fall through to the next variant or the default.</li>
+<li><code>percentage</code> and <code>rolloutValues</code> are set for rollouts. <code>rolloutValues</code> is keyed by environment in the same way as a group's <code>values</code>.</li>
+<li><code>outcome</code> is <code>COMPLETED</code>, <code>ABANDONED</code>, or <code>null</code> while active (and for records archived before outcomes were recorded). <code>winner</code> is set on a completed test.</li>
+</ul>
+<h3 id="group-order">Group order<a class="headerlink" href="#group-order" title="Permanent link">&para;</a></h3>
+<p>SDKs assign users to test groups by cumulative percentage in the order of the artifact's groups, so that order decides who lands where. It comes from each group's integer <code>position</code>, because the database does not keep JSON key order.</p>
+<p>The server owns positions. When an update writes <code>variants</code>, a group sent without a whole-number <code>position</code> keeps the stored position of the group with the same name, or is placed after the highest position. Positions that are sent are used as given. A group renamed without its <code>position</code> therefore counts as a new group and moves to the end. Tests stored before positions existed keep their published order until their first edit records it.</p>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Admin" target="_blank" rel="noopener" title="Bunting-Admin (dashboard and publishing)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Swift" target="_blank" rel="noopener" title="Bunting-Swift (Swift SDK)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M448 156.1c0-4.5-.1-9-.2-13.5-.1-9.9-1-19.7-2.6-29.4-1.7-9.7-4.8-19.2-9.2-28-9-17.7-23.4-32.1-41.2-41.1-8.8-4.5-18.3-7.6-28-9.2s-19.6-2.5-29.4-2.6c-4.5-.1-9-.2-13.5-.2L124.1 32c-4.5 0-9 .1-13.5.2-2.4.1-4.9.2-7.4.3-7.4.3-14.8 1.1-22.1 2.3-7.3 1.3-14.4 3.3-21.2 6.1-2.3 1-4.6 2-6.8 3.1-6.6 3.4-12.8 7.5-18.4 12.3-1.9 1.6-3.7 3.3-5.4 5-7 7-12.9 15-17.4 23.8-4.4 8.8-7.6 18.3-9.2 28S.3 132.7.2 142.5c-.1 4.5-.2 9-.2 13.5v199.9c0 4.5.1 9 .2 13.5.1 9.9 1 19.7 2.6 29.4 1.7 9.7 4.8 19.2 9.2 28 9 17.7 23.4 32.1 41.1 41.1 8.8 4.4 18.3 7.5 28 9.2 9.7 1.6 19.6 2.5 29.4 2.6 4.5.1 9 .2 13.5.2h199.8c4.5 0 9-.1 13.5-.2 9.9-.1 19.7-1 29.4-2.6 9.7-1.7 19.2-4.8 28-9.2 17.7-9 32.1-23.4 41.1-41.2 4.4-8.8 7.6-18.3 9.2-28s2.5-19.6 2.6-29.4c.1-4.5.2-9 .2-13.5V156zm-69.9 241c-20-38.9-57.2-29.3-76.3-19.5-1.7 1-3.5 2-5.2 3l-.4.2c-39.5 21-92.5 22.5-145.8-.4C107 361.6 70.3 330.1 45.1 290c12.3 9.1 25.4 16.9 39.2 23.4 56.4 26.4 113 24.5 153 0-57-43.8-104.6-101-141.1-147.2-7-8.1-13.2-16.8-18.8-25.9 43.7 40 112.7 90.2 137.5 104.1-52.6-55.5-98.9-123.9-96.7-121.7 82.8 83.4 159.2 130.6 159.2 130.6 2.9 1.6 5 2.8 6.7 4 1.6-4.1 3-8.2 4.2-12.5 13.2-48.3-1.7-103.6-35.3-149.2 76.8 46.1 122.2 133.7 103.6 207.8-.4 1.7-1 3.4-1.4 5.1 38.5 47.4 28 98.2 23.1 88.6z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Android" target="_blank" rel="noopener" title="Bunting-Android (Android SDK)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M420.5 253.9a24 24 0 1 1 0 48 24 24 0 1 1 0-48m-265.1 0a24 24 0 1 1 0 48 24 24 0 1 1 0-48m273.7-96.5 47.9-83c.8-1.1 1.3-2.4 1.5-3.8s.2-2.7-.1-4.1-.9-2.6-1.7-3.7-1.8-2-3-2.7-2.5-1.1-3.9-1.3-2.7 0-4 .4-2.5 1.1-3.6 1.9-1.9 2-2.5 3.2l-48.5 84.1C372.4 131 330.4 122 287.9 122s-84.5 9-123.3 26.4l-48.4-84c-.6-1.2-1.5-2.3-2.5-3.2s-2.3-1.5-3.6-1.9-2.7-.5-4-.4-2.7.6-3.9 1.3-2.2 1.6-3 2.7-1.4 2.4-1.7 3.7-.3 2.7-.1 4.1.8 2.6 1.5 3.8l47.9 83C64.5 202.2 8.2 285.5 0 384h576c-8.2-98.5-64.5-181.8-146.9-226.6"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/BenjaminBriggs/Bunting-Documentation" target="_blank" rel="noopener" title="Bunting-Documentation (this site&#39;s source)" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M384 512H96c-53 0-96-43-96-96V96C0 43 43 0 96 0h304c26.5 0 48 21.5 48 48v288c0 20.9-13.4 38.7-32 45.3V448c17.7 0 32 14.3 32 32s-14.3 32-32 32zM96 384c-17.7 0-32 14.3-32 32s14.3 32 32 32h256v-64zm32-232c0 13.3 10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24H152c-13.3 0-24 10.7-24 24m24 72c-13.3 0-24 10.7-24 24s10.7 24 24 24h176c13.3 0 24-10.7 24-24s-10.7-24-24-24z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
