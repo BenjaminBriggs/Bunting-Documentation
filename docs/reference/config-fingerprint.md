@@ -1,8 +1,8 @@
 # Config Fingerprint
 
-A config fingerprint is a short, standardized string that captures the exact resolved flag configuration a single client has for a given published config version. Paste it into the admin (which loads the matching artifact) to recover every flag's resolved value and the reason it resolved that way; no replay of the client's evaluation is needed.
+A config fingerprint is a short string that records how every flag resolved on one client, for one published config version. Paste it into the admin, which loads the matching artifact, to recover each flag's resolved value and the reason it resolved that way. Nothing about the client's evaluation is replayed.
 
-The full encoding contract lives in the admin repository: [`docs/config-fingerprint-spec.md`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/docs/config-fingerprint-spec.md). Where it references flag, variant, or environment shapes, the [config artifact spec](config-artifact.md) takes precedence.
+This page is the encoding contract between producers (the SDKs) and consumers (the admin and any tooling). It builds on the [config artifact](config-artifact.md), which defines the flags, variants and environments a fingerprint indexes. The reference implementation is the admin's [`src/lib/fingerprint.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/fingerprint.ts); the SDK encoders are [`ConfigFingerprint.swift`](https://github.com/BenjaminBriggs/Bunting-Swift/blob/main/Sources/Bunting/Evaluation/ConfigFingerprint.swift) and [`ConfigFingerprint.kt`](https://github.com/BenjaminBriggs/Bunting-Android/blob/main/bunting/src/main/kotlin/com/bunting/evaluation/ConfigFingerprint.kt).
 
 ## Format
 
@@ -12,133 +12,153 @@ The full encoding contract lives in the admin repository: [`docs/config-fingerpr
 
 | Part | Description |
 |---|---|
-| `config_version` | Existing publish identifier `YYYY-MM-DD.N`, verbatim. |
-| `HEX` | Uppercase hex of the payload bitstream. Final partial nibble zero-padded. |
+| `config_version` | The artifact's `config_version` (`YYYY-MM-DD.N`), verbatim. It names the exact artifact a decoder must load. |
+| `HEX` | The payload bytes, two uppercase hex digits per byte. |
 
-Example: `2026-06-18.1.FF89B283CDA823B`
+Example: `2026-06-17.2.1A46`. A decoder splits the code at its last `.`.
 
-The `config_version` identifies the exact artifact a decoder must load. The hex payload carries only what varies per client; all flag definitions, variant values, and test/rollout values come from that artifact.
+The payload carries only what varies per client. Flag definitions, variant values and test and rollout values all come from the artifact.
 
 A fingerprint is designed to be:
 
-- **Compact**: safe to emit in telemetry, logs, and crash reports at volume.
-- **Decodable**: recovers every flag's resolved value and the reason it resolved that way.
-- **Reproducible**: decode to a `flagKey → value` map and load it into the SDK override store to recreate the user's resolved config in a QA/test build.
-- **Canonical**: two clients with identical resolved config on the same version produce the **same** code.
+- **Compact**: safe to emit in telemetry, logs and crash reports at volume.
+- **Decodable**: it recovers every flag's resolved value and the reason for it.
+- **Reproducible**: decoding yields a `flagKey → value` map that can be loaded into the SDK override store to recreate the client's resolved values in a QA build.
+- **Canonical**: two clients with identical resolutions on the same version produce the same code.
 
-## What it encodes: selectors, not values
+## Selectors, not values
 
-The payload records **which resolution path each flag took**, not the literal values and not the raw evaluation inputs:
+The payload records which resolution path each flag took, not the values and not the evaluation inputs:
 
-- Literal values would be unbounded for `string`/`json` flags, so the code would stop being short.
-- Raw inputs (context attributes plus bucket positions) would force the decoder to replicate the SDK evaluation engine, and would be larger.
+- Literal values are unbounded for `string` and `json` flags, so the code would stop being short.
+- Raw inputs (context attributes and bucket positions) would force the decoder to replicate the SDK's evaluation engine, and would be larger and more sensitive.
 
-A selector index already carries the "why": it points at a specific variant, test group, or rollout whose conditions live in the artifact.
+A path index already carries the reason: it points at a specific default, variant, test group or rollout whose conditions are in the artifact.
 
-## Payload bitstream
+## Payload layout
 
-Bits are packed **MSB-first, big-endian**, in this order:
+Bits are packed most significant bit first, in this order:
 
 | Field | Bits | Meaning |
 |---|---|---|
-| `fmt` | 4 | Fingerprint format version. This spec defines `1`. Evolves independently of `schema_version`. |
-| `env` | 2 | Environment index: `0`=development, `1`=beta, `2`=production. |
-| per-flag | Σ `ceil(log2(pathCount))` | One selector per flag, flags iterated by **key ascending**. |
-| `crc` | 8 | CRC-8 (poly `0x07`, init `0x00`) over all preceding bits, zero-padded to whole bytes. |
+| `fmt` | 4 | Fingerprint format version. This page defines `1`. It evolves independently of `schema_version`. |
+| `env` | 2 | Environment: `0` development, `1` beta, `2` production. |
+| selectors | `ceil(log2(pathCount))` per flag | One path index per flag, flags in ascending key order. |
+| padding | 0 to 7 | Zero bits up to the next byte boundary. |
+| `crc` | 8 | CRC-8 with polynomial `0x07` and initial value `0x00` (CRC-8/SMBUS), computed over the padded payload bytes. |
 
-A flag with a single possible path (a pure default, no variants) contributes **0 bits**. A flag with two paths contributes 1 bit, four paths 2 bits, and so on.
+A flag with a single path (a default and no variants) contributes 0 bits; two paths take 1 bit, three or four take 2, and so on. Implementations compute the width with integer arithmetic (the number of bits needed to represent `pathCount - 1`) to avoid floating-point rounding at powers of two.
 
-Fixed overhead is `fmt(4) + env(2) + crc(8)` = 14 bits. With ~25 flags averaging 2 bits each, a code is roughly 64 bits ≈ 16 hex characters. Size grows linearly with flag count; pure-default flags are nearly free.
+Flag keys are sorted by plain code-unit order, which for the ASCII keys the admin publishes is byte order.
 
-## Per-flag path enumeration
+Fixed overhead is 14 bits plus padding. An app with 25 flags averaging 2 bits each produces about 64 bits, or 16 hex characters. Pure-default flags are free.
 
-Both encoder and decoder derive each flag's path list **identically and purely from the artifact**, for the encoded `env`. This makes the bit layout stable for a given `config_version`.
+## Path enumeration
 
-For each flag (iterated by key ascending over `flags`), enumerate terminal resolution paths:
+Encoder and decoder derive each flag's path list purely from the artifact, for the encoded environment, so the layout is fixed for a given `config_version`:
 
 ```text
-paths[0]   = environment default
-paths[1..] = for each variant in `order` ascending
-             (ties broken by published array index):
-               conditional → 1 path  (its value)
-               test        → 1 path per group of the *referenced* test
-                             (artifact.tests[name].groups order; groups live on the
-                             test definition, not on the variant)
-               rollout     → 1 path  (the in-rollout value)
+paths[0]   = the environment default
+paths[1..] = for each variant, in ascending order (ties keep array order):
+               conditional              → 1 path
+               rollout                  → 1 path
+               test                     → 1 path per group of the referenced test,
+                                          in that test's groups array order
+               unrecognized placeholder → 1 path, never selected
 ```
 
-The selector stored is the index of the terminal path the client actually resolved to. A flag that fell through to its default stores `0`.
+- A test variant whose test is missing from the artifact, was dropped by the decoder, or has no groups contributes no paths.
+- A rollout variant whose rollout is missing still contributes its one path, which is never selected.
+- An unrecognized placeholder (a variant the decoder could not understand) keeps its path so that every later index still agrees between an SDK and the admin.
 
-Two rules of interpretation:
+The selector stored for a flag is the index of the path the client resolved to; a flag that fell through to its default stores `0`.
 
-- Paths are indexed by **resolution path, not value**. Two paths with equal values stay distinct, so decode recovers both the value and the reason (for example "group `treatment` of test `paywall_q3`").
-- "Qualified for a test but not bucketed into any group" is **not** a terminal path; the flag records whatever it actually landed on (a later variant or the default). The artifact reveals whether a test existed, so the distinction is recoverable when debugging.
+- Paths are indexed by resolution, not value. Two paths with equal values stay distinct, so decoding recovers the reason too, for example "group `treatment` of test `paywall_q3`".
+- A test group's path is selected only when that group has a value in the variant. A client that qualified for a test but landed in the remainder, or in a group without a value, records whatever it actually resolved to: a later variant or the default.
+
+## Producing a fingerprint
+
+Each SDK computes the fingerprint from its decoded config, active environment, device context and local identifier, using the same evaluator that serves flag values. Local developer overrides are not reflected. The value is `nil`/`null` until both a configuration and the device identity have loaded.
+
+=== "Swift"
+
+    ```swift
+    if let fingerprint = Bunting.shared.userFingerprint {
+        logger.info("config fingerprint: \(fingerprint)")
+    }
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    Bunting.instance.userFingerprint?.let { log.info("config fingerprint: $it") }
+    ```
+
+Both SDKs' debug screens also show a copyable fingerprint.
 
 ## Worked example
 
-Artifact (`config_version: 2026-06-17.2`) with one flag, `show_store` (`bool`), whose `production` environment has default `false` plus one `conditional` variant returning `true` when `build_number >= 1234`. The other environments have no variants.
+Artifact `2026-06-17.2` has one flag, `show_store` (`bool`). Its `production` environment has default `false` and one `conditional` variant that serves `true` when `build_number` is greater than or equal to `1234`. `development` (default `true`) and `beta` (default `false`) have no variants.
 
-Path counts per environment:
-
-- `development`: 1 path (default only) → 0 selector bits
-- `beta`: 1 path (default only) → 0 selector bits
-- `production`: 2 paths (default `false`, or conditional `true`) → 1 selector bit
-
-Verified codes:
+Path counts: `development` and `beta` have 1 path each (0 selector bits); `production` has 2 (1 bit).
 
 | Client situation | Resolved value | Code |
 |---|---|---|
 | development (default) | `true` | `2026-06-17.2.1070` |
 | beta (default) | `false` | `2026-06-17.2.146C` |
-| production, `build_number < 1234` (default path) | `false` | `2026-06-17.2.1848` |
-| production, `build_number >= 1234` (conditional matched) | `true` | `2026-06-17.2.1A46` |
+| production, build number below 1234 (default path) | `false` | `2026-06-17.2.1848` |
+| production, build number 1234 or above (conditional matched) | `true` | `2026-06-17.2.1A46` |
 
-Bit-by-bit for `2026-06-17.2.1A46`:
+Bit by bit for `2026-06-17.2.1A46`:
 
 ```text
 fmt        = 1            → 0001
-env        = production=2 → 10
-show_store = path 1       → 1         (production has 2 paths → 1 bit)
-                            --------
-payload bits             = 0001 10 1  = 0001101  (7 bits)
-pad to byte              = 00011010   = 0x1A
-crc8(0x1A)               = 0x46
-bytes                    = 1A 46      → "1A46"
-code                     = 2026-06-17.2.1A46
+env        = production   → 10
+show_store = path 1       → 1          (2 paths → 1 bit)
+payload bits              = 0001101    (7 bits)
+padded to a byte          = 00011010   = 0x1A
+crc8(0x1A)                = 0x46
+bytes                     = 1A 46      → "1A46"
+code                      = 2026-06-17.2.1A46
 ```
 
 ## Decoding
 
-Given `config_version` and `HEX`:
+Given a code and the artifact for its version, the admin's decoder:
 
-1. Fetch the artifact for `config_version`.
-2. Hex → bytes → bitstream.
-3. Read `fmt`; reject if unsupported.
-4. Read `env`.
-5. For each flag (key ascending): recompute its path list and bit-width from the artifact, read that many bits, index into the path list → `{ value, reason }`.
-6. Read and verify `crc` over the consumed payload bits.
+1. Splits the code at its last `.` into version and hex, and rejects it if the version differs from the artifact's `config_version`.
+2. Rejects hex of odd length or with non-hex characters (either letter case is accepted), and payloads shorter than 2 bytes.
+3. Removes the last byte and checks it against the CRC-8 of the remaining bytes. A mismatch is rejected before anything else is read.
+4. Reads `fmt` and rejects any value other than `1`.
+5. Reads `env` and rejects the unused value `3`.
+6. For each flag in ascending key order, enumerates its paths, reads that many bits, and rejects the code if the index is out of range or the payload runs out.
+7. Rejects the code if 8 or more unread bits remain.
 
-Output: an ordered map `flagKey → { type, value, reason }`, plus the resolved environment.
+The output is each flag's type, value and reason, plus the environment.
 
-Decoding yields a `flagKey → value` map. Loading that map into the SDK override store recreates the user's **resolved values**. It does not replay the user's raw context or bucketing, because those are not encoded.
+Decoding recovers resolved values, not the client's context or buckets, which are never encoded. Loading the values into the override store reproduces what the client saw, not why its context produced it.
 
 ### Failure modes
 
 | Condition | Behavior |
 |---|---|
-| Transcription error in `HEX` | CRC-8 mismatch → reject before a silent mis-decode. |
-| Leftover non-padding bits / short buffer | Code does not match the artifact for that version → reject with an error. |
-| Unknown `config_version` | Artifact unavailable → cannot decode; surface explicitly. |
-| Unsupported `fmt` | Decoder refuses rather than guessing the layout. |
+| Transcription error in `HEX` | Usually a CRC-8 mismatch, rejected before any mis-decode. The CRC catches every single-digit error and every swap of adjacent digits; about 1 in 256 other multi-digit errors pass it. |
+| Payload shorter or longer than the artifact's layout | Rejected when the difference reaches a whole byte. A difference of a few bits that stays within the zero padding isn't detected. |
+| Selector beyond a flag's path count | Rejected. |
+| Unknown `config_version` | The artifact can't be found; the decoder says so rather than guessing. |
+| Unsupported `fmt` | Rejected rather than guessing the layout. |
 
-## Where it surfaces
+## Where to decode
 
-- **Swift SDK (producer):** `Bunting.shared.userFingerprint` generates the current client's code; the encoder is cross-validated byte-for-byte against the admin's published vectors.
-- **Admin (consumer):** owns encoding and decoding. Paste a code in the **Releases** screen, or call [`POST /api/config/decode`](admin-api.md), to get the resolved per-flag values and reasons. Only versions published after per-version archiving was enabled can be decoded.
+Open **Settings** in the admin and use the **Decode Fingerprint** tab, or call `POST /api/config/decode` (see the [Admin API](admin-api.md)). The admin looks up the artifact in the immutable archive `<app_identifier>/config-<config_version>.json`, falling back to the live `config.json` when its version matches the code. A version that has no archive and is no longer live cannot be decoded: one published before per-version archiving existed, or the app's initial empty config.
 
-!!! warning "TODO"
-    The Android SDK's public API surface for producing a fingerprint is not documented in the source material.
+## Compatibility
+
+- `fmt` changes only when the bit layout changes, and independently of the config artifact's `schema_version`.
+- Fingerprints match between an SDK and the admin only when the SDK understands every type in the artifact. An SDK older than the artifact counts an unrecognized variant as one path (the admin may count more for a type it knows), and leaves flags it skipped out of its selectors entirely, so its codes can fail to decode or decode to the wrong paths. See [Compatibility](compatibility.md).
 
 ## Interoperability
 
-Any new encoder or decoder must reproduce four things identically: the bit-width rule (`ceil(log2(pathCount))`), CRC-8 (poly `0x07`, init `0x00`), MSB-first bit packing, and path enumeration (default first, variants by `order` ascending, test groups in array order). Producer and consumer must pack bits identically; a shared set of test vectors (`artifact + env + path indices → code`) is the guard against cross-implementation drift, and the verified codes above are the minimum set.
+A new encoder or decoder must reproduce exactly: the bit-width rule, CRC-8/SMBUS, most-significant-bit-first packing with zero padding before the CRC byte, ascending key order, and path enumeration as above. The conformance bundle's `fingerprint` set (encode cases from given contexts, plus a decode case listing every flag's expected value and reason) and the fingerprint in each accepted `decoding` case are the guard against drift; the worked example above is the minimum hand-checkable set.
+
+Out of scope for format `1`: encoding raw context or per-test bucket positions, replaying bucketing during reproduction, and non-hex encodings. A shorter encoding such as base32 would need a new `fmt`.

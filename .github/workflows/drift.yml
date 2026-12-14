@@ -1,0 +1,152 @@
+name: Docs drift
+
+# Nightly: fact-check the docs against every code repository's main, check
+# every external link, and list docs pull requests still open (or closed
+# unmerged) two days after the code pull request that links them merged. Any
+# failure (including a broken build) opens or refreshes one issue labeled
+# docs-drift; the issue closes itself once a run is clean again.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write # keepalive: re-enable this workflow so the schedule never lapses
+
+concurrency:
+  group: docs-drift
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # page dates and release tags
+
+      - uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Admin
+          path: code/admin
+
+      - uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Swift
+          path: code/swift
+
+      - uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Android
+          path: code/android
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        id: install
+        continue-on-error: true
+        run: pip install -r requirements.txt
+
+      - name: Build (strict)
+        id: build
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        run: mkdocs build --strict -d site 2>&1 | tee build.log
+
+      - name: Check facts against main
+        id: facts
+        continue-on-error: true
+        run: >
+          python scripts/check_facts.py --docs .
+          --admin code/admin --swift code/swift --android code/android
+          ${{ steps.build.outcome == 'success' && '--site-dir site' || '' }}
+          --summary facts.md
+
+      - name: Find docs pull requests left open after their code merged
+        id: pending
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/pending_docs.py --summary pending.md
+
+      - name: Check external links
+        id: links
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --max-concurrency 8 --accept 200,206,429
+            --exclude '^https://benjaminbriggs\.github\.io/Bunting-Documentation'
+            --exclude '^https?://(localhost|127\.0\.0\.1|auth\.localhost)'
+            'site/**/*.html'
+          output: links.md
+          fail: true
+          token: ${{ github.token }}
+
+      - name: Write the report
+        id: report
+        env:
+          INSTALL: ${{ steps.install.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          FACTS: ${{ steps.facts.outcome }}
+          LINKS: ${{ steps.links.outcome }}
+          PENDING: ${{ steps.pending.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          failed=false
+          {
+            echo "Nightly check of the docs against every code repository's \`main\`."
+            echo
+            if [ "$INSTALL" != success ]; then failed=true; echo "## Install failed"; echo; echo "\`pip install -r requirements.txt\` failed; see the run log."; echo; fi
+            if [ "$BUILD" = failure ]; then failed=true; echo "## Strict build failed"; echo; echo '```'; tail -40 build.log; echo '```'; echo; fi
+            if [ "$FACTS" != success ]; then failed=true; cat facts.md 2>/dev/null || echo "The fact check did not run; see the run log."; echo; fi
+            if [ "$LINKS" = failure ]; then failed=true; echo "## Broken external links"; echo; cat links.md; echo; fi
+            if [ "$PENDING" != success ]; then failed=true; cat pending.md 2>/dev/null || echo "The check for open docs pull requests did not run; see the run log."; echo; fi
+            echo "Fix the docs (or the code) so they agree; this issue closes itself on the next clean run."
+            echo
+            echo "Last checked: $RUN_URL"
+          } > issue.md
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          cat issue.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or refresh the drift issue
+        if: steps.report.outputs.failed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create docs-drift --color D93F0B --description "Docs and code disagree (opened by the nightly check)" 2>/dev/null || true
+          number="$(gh issue list --label docs-drift --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file issue.md
+          else
+            gh issue create --title "Docs drift detected" --label docs-drift --body-file issue.md
+          fi
+
+      - name: Close the drift issue
+        if: steps.report.outputs.failed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for number in $(gh issue list --label docs-drift --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "Docs and code agree again ($RUN_URL)."
+          done
+
+      # GitHub disables scheduled workflows after 60 days without repository
+      # activity; re-enabling on every run keeps the nightly check alive.
+      - name: Keep the schedule alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/drift.yml/enable" || true
+
+      - name: Fail when drift was found
+        if: steps.report.outputs.failed != 'false'
+        run: exit 1

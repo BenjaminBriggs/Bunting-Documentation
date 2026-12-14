@@ -1,0 +1,98 @@
+name: Docs CI
+
+# Every docs pull request is built strictly, linted for house style, and
+# fact-checked against the code. Code is read from each repository's main,
+# or from a companion pull request linked in this pull request's description
+# (github.com/BenjaminBriggs/Bunting-Admin/pull/N, -Swift/..., -Android/...).
+# A pull request fails only on problems it adds; see the baseline step.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build and check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # page dates come from git history
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Test the check scripts
+        run: python -m unittest discover -s scripts
+
+      - name: Lint house style
+        run: python scripts/lint_docs.py
+
+      - name: Build (strict)
+        run: mkdocs build --strict -d site
+
+      - name: Find companion code pull requests
+        id: companions
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          for repo in Admin Swift Android; do
+            key="$(echo "$repo" | tr '[:upper:]' '[:lower:]')"
+            # Links inside HTML comments (the template's hints) don't count.
+            n="$(printf '%s' "$PR_BODY" | perl -0pe 's/<!--.*?-->//gs' | grep -oiE "github\.com/BenjaminBriggs/Bunting-${repo}/pull/[0-9]+" | head -1 | grep -oE '[0-9]+$' || true)"
+            if [ -n "$n" ]; then
+              echo "Using Bunting-${repo}#${n}"
+              echo "${key}=refs/pull/${n}/head" >> "$GITHUB_OUTPUT"
+            else
+              echo "${key}=main" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Admin
+          ref: ${{ steps.companions.outputs.admin }}
+          path: code/admin
+
+      - uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Swift
+          ref: ${{ steps.companions.outputs.swift }}
+          path: code/swift
+
+      - uses: actions/checkout@v4
+        with:
+          repository: BenjaminBriggs/Bunting-Android
+          ref: ${{ steps.companions.outputs.android }}
+          path: code/android
+
+      # Code merged to a repository's main can make the docs on main wrong
+      # before anyone opens a docs pull request. Problems the base branch's
+      # docs already have against the same code are listed as known and don't
+      # fail this pull request (the nightly drift check reports them); only
+      # problems this pull request adds fail it.
+      - name: Check the base branch's docs against the same code
+        if: github.event_name == 'pull_request'
+        run: |
+          # The merge commit's first parent: the base branch as merged into.
+          git worktree add --detach "$RUNNER_TEMP/docs-base" "$(git rev-parse HEAD^1)"
+          python scripts/check_facts.py --docs "$RUNNER_TEMP/docs-base" \
+            --admin code/admin --swift code/swift --android code/android \
+            --json "$RUNNER_TEMP/base-facts.json" > /dev/null || true
+
+      - name: Check facts against the code
+        run: |
+          baseline=()
+          if [ -f "$RUNNER_TEMP/base-facts.json" ]; then baseline=(--baseline "$RUNNER_TEMP/base-facts.json"); fi
+          python scripts/check_facts.py --docs . \
+            --admin code/admin --swift code/swift --android code/android \
+            --site-dir site "${baseline[@]}" --summary "$GITHUB_STEP_SUMMARY"

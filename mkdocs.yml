@@ -3,10 +3,12 @@ site_description: Self-hosted feature flags for Apple and Android apps
 site_url: https://benjaminbriggs.github.io/Bunting-Documentation/
 repo_url: https://github.com/BenjaminBriggs/Bunting-Admin
 repo_name: BenjaminBriggs/Bunting-Admin
-edit_uri: ""
+# Pages are edited in this repository, whatever repo_url points at.
+edit_uri: https://github.com/BenjaminBriggs/Bunting-Documentation/edit/main/docs/
 
 theme:
   name: material
+  custom_dir: overrides
   logo: assets/logo.png
   favicon: assets/favicon.png
   palette:
@@ -33,12 +35,37 @@ theme:
     - search.highlight
     - content.code.copy
     - content.tabs.link
+    - content.action.edit
 
 extra_css:
   - stylesheets/extra.css
 
 plugins:
   - search
+  - git-revision-date-localized:
+      type: date
+      fallback_to_build_date: true
+  - mike:
+      alias_type: copy
+      canonical_version: latest
+
+extra:
+  version:
+    provider: mike
+    default: latest
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/BenjaminBriggs/Bunting-Admin
+      name: Bunting-Admin (dashboard and publishing)
+    - icon: fontawesome/brands/swift
+      link: https://github.com/BenjaminBriggs/Bunting-Swift
+      name: Bunting-Swift (Swift SDK)
+    - icon: fontawesome/brands/android
+      link: https://github.com/BenjaminBriggs/Bunting-Android
+      name: Bunting-Android (Android SDK)
+    - icon: fontawesome/solid/book
+      link: https://github.com/BenjaminBriggs/Bunting-Documentation
+      name: Bunting-Documentation (this site's source)
 
 markdown_extensions:
   - admonition
@@ -55,6 +82,14 @@ markdown_extensions:
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.snippets
+
+# Every warning fails `mkdocs build --strict` in CI: broken links and anchors,
+# and pages that exist but are missing from the nav (no orphan pages).
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
 
 nav:
   - Home: index.md
@@ -84,14 +119,18 @@ nav:
           - Reading Flags: developers/android/reading-flags.md
           - Typed Accessors & Gradle Plugin: developers/android/codegen.md
           - Overrides & Debug UI: developers/android/debugging.md
+          - Events, Identity & Advanced: developers/android/advanced.md
           - Differences from the Swift SDK: developers/android/differences.md
-      - Operating the Admin:
-          - Local Development: developers/admin/local-development.md
-          - Production Deployment: developers/admin/production-deployment.md
-          - Authentication & Access Control: developers/admin/authentication.md
-          - Signing Keys & Security Operations: developers/admin/key-management.md
+  - Operating the Admin:
+      - Local Development: developers/admin/local-development.md
+      - Production Deployment: developers/admin/production-deployment.md
+      - Configuration Reference: developers/admin/configuration.md
+      - Authentication & Access Control: developers/admin/authentication.md
+      - Signing Keys & Security Operations: developers/admin/key-management.md
+      - Upgrading: developers/admin/upgrading.md
   - Concepts:
       - concepts/index.md
+      - Architecture: concepts/architecture.md
       - Flags, Variants & Environments: concepts/flags-and-variants.md
       - Bucketing & Evaluation: concepts/bucketing-and-evaluation.md
       - Security Model: concepts/security-model.md
@@ -101,4 +140,12 @@ nav:
       - Config Artifact (config.json): reference/config-artifact.md
       - Config Fingerprint: reference/config-fingerprint.md
       - Admin API: reference/admin-api.md
+      - Compatibility: reference/compatibility.md
+      - Release Notes: reference/release-notes.md
       - Troubleshooting: reference/troubleshooting.md
+  - Contributing:
+      - contributing/index.md
+      - Writing Docs: contributing/writing-docs.md
+      - Codebase Overview: contributing/codebase-overview.md
+      - Changing the Wire Contract: contributing/changing-the-contract.md
+      - Releasing Bunting: contributing/releasing.md

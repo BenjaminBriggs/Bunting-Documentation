@@ -1,116 +1,37 @@
 # Concepts
 
-Bunting is a self-hosted feature flag and rollout system with no server-side evaluation. All flag decisions happen on-device, using a signed JSON artifact that the admin publishes to a CDN or object storage. There is no evaluation API in the request path: once a client holds a verified config, every flag read is a local, synchronous lookup.
+Bunting is a self-hosted feature flag and rollout system for Apple platforms (iOS, macOS, watchOS, tvOS and visionOS) and Android, with no server-side evaluation. All flag decisions happen on the device, using a signed JSON file that the admin publishes to object storage behind a CDN. Once an app holds a verified config, every flag read is a local, synchronous lookup.
 
-This page explains how the whole system fits together. The other pages in this section go deeper on the domain model, the evaluation algorithm, the security model, and the reasoning behind the design.
+This section explains how Bunting works and why it's built that way. Read it if you're evaluating Bunting, integrating an SDK, or operating the admin and want the model behind the how-to guides.
 
-## The pipeline: author → sign → publish → fetch → verify → evaluate
+## In one paragraph
 
-Bunting's life cycle is a one-way pipeline from the admin to the device:
+People author flags, tests and rollouts in the **admin**. **Publishing** turns the current state into one `config.json` per app, versioned `YYYY-MM-DD.N` and signed with the app's private key. The file and its signature go to **object storage**, served through a **CDN**. Each **SDK** downloads the file now and then, verifies the signature against public keys built into the app, caches it, and evaluates flags locally. If anything goes wrong along the way, the SDK keeps using the last config it trusted. [Architecture](architecture.md) walks through the whole path.
 
-1. **Author**: flags, variants, tests, and rollouts are created and edited in the web admin.
-2. **Generate and validate**: on publish, the admin assembles database state into a `ConfigArtifact` JSON document and checks it for blocking errors (missing environment defaults, type mismatches) before anything is signed.
-3. **Version**: each publish gets a `YYYY-MM-DD.N` version, with `N` resetting daily.
-4. **Sign**: the admin signs the exact UTF-8 bytes of `config.json` with a detached JWS (RS256, `b64: false`). See [Security Model](security-model.md).
-5. **Publish**: `config.json` and `config.json.sig` are uploaded to S3-compatible object storage, served through a CDN.
-6. **Fetch**: the SDK downloads the artifact opportunistically: rate-limited, with ETag / `If-None-Match` conditional requests and a hard TTL.
-7. **Verify**: the SDK verifies the signature offline, using public keys embedded in the app at build time. A tampered or unsigned artifact is rejected.
-8. **Evaluate**: a stateless evaluator resolves each flag locally: override → first matching variant → environment default.
+## Key terms
 
-```text
-┌─────────────────────────────────────────────────┐
-│  Admin (browser + Next.js backend)              │
-│                                                 │
-│  1. Author  ─── flags / rules / tests           │
-│  2. Generate ── DB rows → ConfigArtifact JSON   │
-│  3. Validate ── blocking errors + warnings      │
-│  4. Version ─── YYYY-MM-DD.N (resets daily)     │
-│  5. Sign ────── detached JWS (RS256, b64:false) │
-│  6. Publish ─── config.json → S3 / object store │
-│                 config.json.sig → S3            │
-└───────────────────────┬─────────────────────────┘
-                        │  HTTPS (CDN / S3)
-                        ▼
-┌─────────────────────────────────────────────────┐
-│  CDN / Object storage                           │
-│  config.json + config.json.sig + ETag           │
-│  (CDN may inject x-bunting-signature header)    │
-└───────────────────────┬─────────────────────────┘
-                        │  conditional GET
-                        ▼
-┌─────────────────────────────────────────────────┐
-│  Client SDK (on-device, Swift or Kotlin)        │
-│                                                 │
-│  7. Fetch ─── rate-limited, ETag /              │
-│               If-None-Match, hard TTL           │
-│  8. Verify ── check x-bunting-signature header; │
-│               if absent, fetch config.json.sig; │
-│               RS256 verified offline against    │
-│               public keys embedded in the app   │
-│  9. Cache ─── atomic write of config +          │
-│               signature; re-verified on the     │
-│               next launch                       │
-│ 10. Evaluate  first-match-wins variants,        │
-│               memoized hot path                 │
-└─────────────────────────────────────────────────┘
-```
-
-Publishing is an explicit human action that produces a new immutable version; there is no real-time update path. Clients pick up new config on their next successful fetch. See [Publishing](../dashboard/publishing.md) for the workflow.
-
-## Component responsibilities
-
-### The admin
-
-The admin is a Next.js web application backed by PostgreSQL. It owns authoring, validation, signing, and publishing:
-
-- **Config generation** assembles the artifact from database state: flags, variants, tests, rollouts.
-- **Validation** blocks a publish that would produce a broken artifact.
-- **Signing** produces a detached compact JWS over the exact bytes of `config.json`; private signing keys never leave the admin backend.
-- **Publishing** uploads the artifact and its signature to one instance-wide S3 bucket, namespaced by app identifier.
-- **Preview bucketing** reproduces the SDK's bucketing algorithm byte-for-byte, so what the admin previews matches what devices will do.
-- **Audit trail**: every publish records version, changelog, publisher, and diff.
-
-A single admin instance can manage multiple apps. App identifiers are user-defined strings, independent of bundle IDs, so one config can serve multiple builds of the same product.
-
-### The CDN / object storage layer
-
-The distribution layer is deliberately dumb: it serves two static files (`config.json` and `config.json.sig`) with ETags. Because artifacts are immutable and signed, they can be cached aggressively at the edge with no origin load and no trust placed in the transport. A CDN can optionally inject the signature as an `x-bunting-signature` response header to save clients one request.
-
-### The SDKs
-
-The Swift SDK ([BenjaminBriggs/Bunting-Swift](https://github.com/BenjaminBriggs/Bunting-Swift)) targets iOS 18+, macOS 15+, watchOS 11+, tvOS 18+, and visionOS 2+; the Android SDK ([BenjaminBriggs/Bunting-Android](https://github.com/BenjaminBriggs/Bunting-Android)) targets minSdk 26. Both are responsible for:
-
-- **Fetching** the artifact with rate limiting, ETag caching, and a hard TTL.
-- **Verifying** the detached JWS offline against public keys embedded in the app bundle at build time.
-- **Caching** the verified config atomically to disk, and re-verifying the cached bytes on the next launch.
-- **Evaluating** flags locally: developer override first, then variants in ascending order (first match wins), then the environment default.
-- **Identity**: a locally stored device UUID used for deterministic bucketing; it is never transmitted anywhere.
-- **Codegen**: build-time plugins generate strongly-typed accessors from a bundled seed config (`store/use_new_paywall_design` → `store.useNewPaywallDesign`).
-
-## The fallback cascade
-
-If a fetch or verification step fails, the SDK falls back in order:
-
-1. **Disk cache**: the last successfully verified config written to disk.
-2. **Bundled seed**: a seed config shipped inside the app at build time (optional).
-3. **Codegen defaults**: static default values compiled into the generated accessors.
-
-The app always evaluates flags against something; a network failure or a tampered artifact never blocks a flag read.
-
-## Why the system is shaped this way
-
-- **Offline-first**: every fetch is opportunistic and flag reads never block on I/O, which removes a whole category of production incidents in poor-connectivity environments.
-- **Static signed distribution**: an immutable versioned file means global CDN caching, a full audit trail per publish, no real-time update path for an attacker to exploit, and rollback by re-publishing an older artifact.
-- **No server-side evaluation**: no per-request latency, no evaluation service to scale, and zero marginal cost per client.
-- **Offline verification**: public keys ship in the app, so authenticity does not depend on trusting the CDN or reaching a key server.
-
-The full rationale, including trade-offs, is in [Design Decisions](design-decisions.md).
+| Term | Meaning |
+|---|---|
+| **App** | One product in the admin, with a user-chosen **app identifier**. Owns its flags, tests, rollouts, signing keys and published config. |
+| **Flag** | A named, typed value the app reads at runtime (`bool`, `string`, `int`, `double`, `date` or `json`). See [Flags, Variants & Environments](flags-and-variants.md). |
+| **Environment** | `development`, `beta` or `production`. Every flag has separate values for each, and each app build reads exactly one. |
+| **Variant** | A rule in one environment that can override a flag's default. Three kinds: conditional (targeting rule), test and rollout. First match wins. |
+| **Condition** | A check against the device's context, such as platform, app version or country. Conditions in a list are ANDed. |
+| **Test** | An A/B or multivariate experiment: named groups with percentage allocations, each serving its own values. |
+| **Rollout** | A single percentage of users who get a value, ramped up over time. |
+| **Salt** | A random string per test or rollout that, combined with the device's identifier, gives each device a stable bucket. See [Bucketing & Evaluation](bucketing-and-evaluation.md). |
+| **Config artifact** | The published `config.json`: every flag, test and rollout for one app in all three environments. See the [reference](../reference/config-artifact.md). |
+| **Signature** | A detached JWS over the artifact's exact bytes, published as `config.json.sig`. See [Security Model](security-model.md). |
+| **Bootstrap file** | `BuntingConfig.plist` (Apple) or `bunting_config.json` (Android), downloaded from the admin and shipped in the app. Holds the config URL, the trusted public keys and the fetch policy. |
+| **Seed** | An optional copy of the config bundled in the app, used before the first download and as the input for codegen. |
+| **Config fingerprint** | A short code a device can report that records which path every flag took, decodable in the admin. See the [reference](../reference/config-fingerprint.md). |
 
 ## In this section
 
-- [Flags, Variants & Environments](flags-and-variants.md): the domain model, covering flag types, the environment-first structure, and the three variant kinds.
-- [Bucketing & Evaluation](bucketing-and-evaluation.md): deterministic bucketing, evaluation precedence, and the config fallback chain.
-- [Security Model](security-model.md): artifact signing, offline verification, key rotation, and the threat model.
+- [Architecture](architecture.md): the end-to-end system, the components in each repository, and the data flow from authoring to evaluation.
+- [Flags, Variants & Environments](flags-and-variants.md): the domain model, covering flag types, the environment-first structure, variant kinds, tests and rollouts, and conditions.
+- [Bucketing & Evaluation](bucketing-and-evaluation.md): deterministic bucketing, evaluation precedence, and where the config comes from.
+- [Security Model](security-model.md): trust boundaries, the threat model, verification, and what signing does and doesn't protect.
 - [Design Decisions](design-decisions.md): what was decided, why, and what it costs.
 
-For the byte-level artifact schema, see the [config artifact reference](../reference/config-artifact.md).
+For the exact artifact schema, see the [config artifact reference](../reference/config-artifact.md). For step-by-step guides, see [Using the Dashboard](../dashboard/index.md) and the [developer guides](../developers/index.md).

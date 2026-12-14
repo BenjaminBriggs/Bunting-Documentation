@@ -1,71 +1,104 @@
 # Run an A/B Test
 
-An A/B test shows different versions of a feature to different groups of users at the same time, so you can measure which version performs better. In Bunting, a test splits your users into named **groups** (for example, "control" and "treatment"), and each group receives a different value for a flag. Users are assigned to a group automatically and stay in that group for the life of the test.
+An A/B test shows different versions of a feature to different groups of users at the same time, so you can measure which version performs better. In Bunting, a test splits your users into named **groups** (for example, "Control" and "Treatment"), and each group receives a different value for a flag. Users are assigned to a group automatically and stay in that group for the life of the test.
 
 If you just want to release one feature to a growing percentage of users, without comparing groups, use a [gradual rollout](gradual-rollout.md) instead. A test is for measuring outcomes per group; a rollout is for safely turning something on.
 
+!!! note
+    Bunting decides which group each user is in and serves that group's values. It doesn't collect analytics. To measure results, your app reports the user's group to your own analytics tool.
+
 ## Create the test
 
-Tests are created and managed on the **Tests** screen in the dashboard sidebar. When you create a test, you decide:
+Create a test: hover over **Tests** in the sidebar and click **new**. While no test is active, the **Tests** screen also shows a **+ Create test** button. The form asks for:
 
-- **A name** for the test, so your team knows what it is measuring.
-- **The groups and their traffic split**: each group gets a percentage of users, and the percentages must add up to 100. A simple test is a 50/50 split between "control" (the current experience) and one treatment group. You can also create more than two groups to test several versions at once.
-- **Entry conditions** (optional): rules that decide who is eligible for the test at all, such as only users on a particular platform, app version, region, or language. Users who do not meet the conditions are left out of the test entirely and see the flag's normal value.
+- **Test name**: what the test is about. Bunting derives the test's key from the name (lowercase, with spaces and punctuation turned into underscores). The key can't be changed after the test is created.
+- **Groups**: between 2 and 5 groups, each with a name and a share of users. A new test starts with "Treatment" and "Control" at 50% each. Groups are split evenly unless you turn on **Adjust split** and set the percentages yourself; **Even split** resets them. The shares must total exactly 100%, and group names must be unique.
+- **Audience**: **Everyone**, or **Only matching users**. With "Only matching users" you add conditions (platform, app version, country, language and so on), and only users matching **all** of them are enrolled. Everyone else isn't in the test and sees the flag's normal value.
+- **Hypothesis** (optional): what you expect to happen. Write down the metric you're watching and who owns the test.
+- **Group** (optional): a label that organizes the Tests list, the same as for flags.
 
-!!! warning
-    You can edit the traffic split after the test is created (on the test's edit screen), but changing it mid-test moves users between groups and muddies your results. Decide your split before you create the test, and treat later edits as a reset of the experiment. The test's key cannot be changed after creation, because flags reference the test by key.
+!!! warning "Known issue"
+    A test name that gives a one-character key (for example "A") saves, but from then on validating and publishing the app fail with a server error until you delete the test. This is the same problem as [flag keys](create-a-flag.md#step-2-name-your-flag).
+
+Creating a test doesn't change anything on its own. The test needs to be attached to at least one flag.
 
 ## Attach the test to a flag
 
-Creating a test does not change anything on its own; the test needs to be attached to one or more [feature flags](create-a-flag.md). This is done from the **Flags** screen, not the Tests screen: on a flag's row, attach the test and choose which flag value each group should receive. For example, the "control" group gets the old value and the "treatment" group gets the new one.
+Attaching happens on the **Flags** screen, one flag and one [environment](environments.md) at a time:
 
-One test can drive as many flags as you assign it to, so a single experiment can change several parts of the app together for the same group of users.
+1. Expand the flag's card and find the column for the environment you want, such as production.
+2. Click the **+** next to **Tests & Rollouts**, open the **Tests** tab and pick your test.
+3. Set the flag value each group should get. For example, "Control" gets the current value and "Treatment" gets the new one. Every group needs a value.
+4. Click **Add test**.
+
+Repeat for every flag and environment the test should drive. One test can drive many flags, so a single experiment can change several parts of the app together for the same users.
+
+To change a group's value later, click the test's chip in that column. The dashboard allows one active test or rollout per flag per environment, so the **+** disappears while one is attached.
+
+!!! warning
+    There is no way to detach a test from a flag. A test stays attached to its flags until you complete, abandon or delete the test. Plan which flags a test drives before you attach it.
 
 ## Publish
 
-Nothing you do on the Tests or Flags screens affects real users until you publish. Publishing packages up your changes, signs them, and makes them available to apps. See [Publish your changes](publishing.md).
+Nothing you do on the Tests or Flags screens affects real users until you publish. Publishing packages up your changes, signs them, and makes them available to apps. See [Publish Your Changes](publishing.md).
 
-## Why every user always sees the same variant
+## Why every user always sees the same group
 
-Group assignment in Bunting is **deterministic**: it is not a fresh coin flip each time the app opens. Behind the scenes, every device is given a stable number between 1 and 100, calculated from the device's identity and a hidden randomisation key that belongs to the test. That number never changes, and each test group owns a fixed range of numbers. So:
+Group assignment in Bunting is **deterministic**: it isn't a fresh coin flip each time the app opens. Each device has a stable identity, and each test has its own randomization key (a "salt") that Bunting generates when you create the test. Combining the two always gives the device the same position, and each group owns a fixed range of positions. So:
 
-- The same user lands in the same group every session, every day, for the whole test.
+- The same device lands in the same group every session, every day, for the whole test.
 - Group assignment works even when the device is offline; no server is consulted.
-- Each test has its own randomisation key, so being in the treatment group of one test says nothing about which group a user gets in another test.
+- Because each test has its own salt, being in the treatment group of one test says nothing about which group a device gets in another test.
 
-This matters for trustworthy results: if users flickered between experiences, you could not attribute any change in behaviour to a specific variant. For the full technical detail, see [Bucketing and evaluation](../concepts/bucketing-and-evaluation.md).
+This matters for trustworthy results: if users flickered between experiences, you couldn't attribute any change in behavior to a specific group. For the technical detail, see [Bucketing & Evaluation](../concepts/bucketing-and-evaluation.md).
 
-## Test lifecycle
+## Editing a running test
 
-A test is either active or finished. There are two ways to finish one, both from the test's edit screen, and both ask you to confirm first:
+You can edit a test's name, groups, split and audience on its edit screen at any time, but changes mid-test affect your results:
 
-- **Complete**: you are keeping the outcome. You pick the **winning group**, and Bunting bakes that group's values into every attached flag. Without entry conditions, the winner's value becomes the flag's default in each environment where the group sets one. With entry conditions, the test is replaced by a conditional variant with the same conditions, in the same position. A test needs a winner to be completed.
-- **Abandon**: you are discarding the test. Nothing is baked, and its users go back to what each flag serves without the test, usually the flag's default value.
+- **Changing the split** moves users between groups. Treat it as restarting the experiment.
+- **Renaming a group** keeps its values on every flag.
+- **Adding a group** gives it no values. Users in the new group get the flag's normal value until you click the test's chip on each flag and set the new group's value.
+- **Removing a group** discards its values.
 
-Either action archives the test, and a finished test cannot be restarted. Archived tests stay visible in your history but are excluded from future publishes. Like any other edit, completing or abandoning only takes effect for real users on your next [publish](publishing.md).
+Changes to the audience apply on the next publish, like everything else.
+
+## Finishing a test
+
+A test is either active or finished. There are two ways to finish one: from the test's **⋮** menu on the Tests screen (**Complete (pick winner)…** or **Abandon (revert)…**), or with the **Complete…** and **Abandon…** buttons on its edit screen. Both ask you to confirm first.
+
+- **Complete**: you're keeping the outcome. You pick the **winning group**, and Bunting writes that group's values into every attached flag. If the test enrolls everyone, the winner's value becomes the flag's default in each environment where the group sets one. If the test has audience conditions, it's replaced by a targeting rule with the same conditions, so only users who were eligible for the test get the winner's value.
+- **Abandon**: you're discarding the test. Nothing is kept, and its users go back to what each flag serves without the test, usually the default value.
+
+Either action archives the test, and a finished test can't be restarted. Finished tests stay on the Tests screen as history and are left out of future publishes. Like any other edit, completing or abandoning only reaches users on your next [publish](publishing.md).
 
 !!! note
-    Complete refuses (and changes nothing) when baking the winner would give users a different result than the test does today, for example when another active test or rollout on the same flag and environment would start receiving users. The error lists the flags and environments that blocked it.
+    Complete refuses (and changes nothing) when writing the winner into a flag would give users a different result than the test does today: for example, when another active test or rollout on the same flag and environment would start receiving those users. It also refuses when an attached flag is archived. The message lists the flags and environments that blocked it.
 
 ### Declaring a winner
 
-When one variant has won, choose **Complete**, pick the winning group, confirm, and [publish](publishing.md). You do not need to set the flag's default or detach the test by hand.
+When one group has won, choose **Complete**, pick the winning group, confirm, and [publish](publishing.md). You don't need to change the flag's default by hand.
 
-If you want extra caution, you can hand the winning value to a [gradual rollout](gradual-rollout.md) instead of switching everyone over at once.
+If you want extra caution, abandon the test and give the winning value to a [gradual rollout](gradual-rollout.md) instead of switching everyone over at once.
 
-A user who falls outside every group (when the group percentages add up to less than 100), or who is in a group that has no value for a flag, is not in the test for that flag. They get the flag's next variant or its default.
+### Removing a test
+
+**Delete** on a test's edit screen removes the test entirely, along with its values on every flag. Users go back to the flags' normal values on your next publish.
+
+!!! note
+    A finished test still opens in an editable form (**Edit test** from its menu), and saving succeeds. Those edits have no effect: finished tests are never published.
 
 ## Best practices
 
-- **Match your split to your traffic.** Smaller apps should use large groups (such as 50/50) so each group gathers enough users to draw a conclusion. High-traffic apps can afford to expose only a small slice (for example, 10% control and 10% treatment), leaving the remaining users out of the experiment entirely.
-- **Keep a holdout for long-running tests.** A holdout is a small group deliberately kept on the original experience for the duration. It gives you a clean baseline to measure long-term effects against.
-- **Write down your hypothesis.** Use the test and flag descriptions to record what you expect to happen, when the test started, and who owns it; future-you will thank present-you.
-- **Try it in development first.** Every flag has separate values per [environment](environments.md), so you can verify both variants look right in development builds before the test touches production users.
-- **Don't peek and stop early.** Give each variant enough time and users to reach a meaningful result before completing the test.
+- **Match your split to your traffic.** Smaller apps should use large groups (such as 50/50) so each group gathers enough users to draw a conclusion.
+- **Use the audience to limit exposure.** The dashboard's split always covers 100% of the users who match the audience. To test with fewer users, narrow the audience (one platform, one country, a minimum app version), or add a group that keeps the current experience.
+- **Keep a holdout for long-running tests.** A holdout is a group deliberately kept on the original experience for the duration, giving you a clean baseline for long-term effects. In Bunting, it's simply a group whose values match the current experience; you can test several treatments (up to 4) against it.
+- **Try it in development first.** Attach the test in the development column and verify each group looks right in development builds before attaching it in production.
+- **Don't peek and stop early.** Give each group enough time and users to reach a meaningful result before completing the test.
 
 ## Related pages
 
-- [Publish your changes](publishing.md)
-- [Run a gradual rollout](gradual-rollout.md)
-- [Create a feature flag](create-a-flag.md)
-- [Bucketing and evaluation](../concepts/bucketing-and-evaluation.md)
+- [Flags & Variants](../concepts/flags-and-variants.md): how tests fit with targeting rules and defaults
+- [Run a Gradual Rollout](gradual-rollout.md)
+- [Publish Your Changes](publishing.md)
+- [Bucketing & Evaluation](../concepts/bucketing-and-evaluation.md)

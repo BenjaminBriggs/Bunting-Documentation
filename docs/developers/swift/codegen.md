@@ -1,36 +1,44 @@
 # Typed Accessors & Plugins
 
-The Swift SDK ships two Swift Package Manager plugins. Both work with Swift packages and Xcode projects:
+The Swift package ships two Swift Package Manager plugins:
 
-- **FetchConfigPlugin**: a command plugin that downloads and verifies your current config, saving it as `BuntingConfig.json`
-- **BuntingCodegenPlugin**: a build tool plugin that generates strongly-typed flag accessors from that file at build time
+- **`FetchConfigPlugin`**: a command plugin (verb `fetch-config`) that downloads your app's current `config.json`, verifies its signature, and saves it as `BuntingConfig.json`, the bundled seed.
+- **`BuntingCodegenPlugin`**: a build tool plugin that reads that seed at build time and generates typed flag accessors.
 
-Codegen is optional (the string-keyed API always works), but it catches renamed or removed flags at compile time and gives you Xcode autocomplete for every flag.
+Codegen is optional; the [string-keyed API](reading-flags.md) always works. What codegen adds is a compile-time check that every flag you reference still exists with the type you expect, and autocompletion for flag names.
 
 ## How the mapping works
 
-`/` segments become nested namespace types; `snake_case` becomes `camelCase`; the seed default is encoded as the Swift default:
-
-| JSON key | Swift accessor |
+| Flag key | Generated accessor |
 |---|---|
 | `store/use_new_paywall_design` | `Bunting.shared.store.useNewPaywallDesign` |
 | `onboarding/show_welcome` | `Bunting.shared.onboarding.showWelcome` |
 | `max_retries` | `Bunting.shared.maxRetries` |
+| `a/b/c` | `Bunting.shared.a.bC` |
+| `3d/touch` | `Bunting.shared._3d.touch` |
 
-Generated properties are **synchronous**, with no `await`. Given this flag definition:
+The naming rules:
+
+- The first `/` segment becomes a namespace; a key without `/` becomes a property directly on `Bunting`. Deeper segments are flattened into the property name.
+- Only ASCII letters and digits survive; every other character separates words, and words are joined in camelCase.
+- Swift keywords are wrapped in backticks, and a name that starts with a digit gets a `_` prefix.
+
+For this flag in the seed:
 
 ```json
 {
   "flags": {
     "store/use_new_paywall_design": {
       "type": "bool",
-      "default": false
+      "development": { "default": false, "variants": [] },
+      "beta": { "default": true, "variants": [] },
+      "production": { "default": false, "variants": [] }
     }
   }
 }
 ```
 
-the plugin generates (abridged) into `BuntingGenerated.swift` in the plugin work directory:
+the plugin writes `BuntingGenerated.swift` into its work directory (abridged):
 
 ```swift
 extension Bunting {
@@ -56,170 +64,160 @@ extension Bunting {
 }
 ```
 
-The accessors are main-actor isolated like the rest of `Bunting`'s flag API, so the generated file compiles in Swift 6 language mode whether or not your target uses MainActor default isolation. Generated declarations are `internal` to the target the plugin runs on. Alongside the accessors, the file extends `BuntingPaths` with a descriptor for each flag and an `allFlags` list for debug UI.
+What the generated code gives you:
 
-Generated accessors call the same underlying `bool(_:default:)` / `jsonData(_:)` methods with the seed default already supplied.
+- **Plain synchronous properties.** Each one calls the matching string-keyed accessor with the seed's default filled in; a `json` flag becomes a `JSONData?` (`Data?`) property that calls `jsonData(_:)`. They are main-actor isolated like the rest of `Bunting`'s flag API, so the file compiles in Swift 6 language mode with or without MainActor default isolation.
+- **`internal` declarations**, visible only in the target the plugin runs on.
+- **`BuntingPaths` descriptors.** The file also extends `BuntingPaths` with a `FlagDescriptor` per flag and an `allFlags` list. Descriptors power the `@BuntingFlag` property wrapper, which reads through `Bunting.shared`:
+
+    ```swift
+    @BuntingFlag(\.store.useNewPaywallDesign) private var useNewDesign: Bool
+    ```
+
+    The wrapper's projected value is the descriptor itself, so `$useNewDesign.key` is the flag key and `$useNewDesign.defaultValue` the baked-in default.
+
+    `allFlags` lists every generated flag as a `FlagListItem`: its `key`, its `type`, and `makeString`, which renders the current value. Use it for a flag list of your own, on the main actor:
+
+    ```swift
+    let paths = BuntingPaths(bunting: Bunting.shared)
+    for item in paths.allFlags {
+        print("\(item.key) (\(item.type)) = \(item.makeString(Bunting.shared))")
+    }
+    ```
+
+- **Deprecation warnings.** Archived flags carry a `deprecated` marker in the artifact; their accessors are annotated `@available(*, deprecated, message: "Flag archived")`, so call sites warn until you remove them. `@BuntingFlag` key paths to an archived flag don't warn. Archived flags are still served, so reads keep working until the flag is deleted.
 
 !!! note "Where the baked-in default comes from"
-    The default in each generated accessor is the seed's **development** environment value for that flag, not the environment the app runs in. Date flags bake a `Date(timeIntervalSince1970:)` literal. These compile-time defaults are a last resort: at runtime the SDK always evaluates against the fetched config for the configured environment, and they are used only when no config (fetched, cached, or seed) is available at all.
-
-Archived flags carry a `deprecated` marker in the artifact. Their generated accessors are annotated `@available(*, deprecated, message: "Flag archived")`, producing a compiler warning so you can clean up call sites. Archived flags are still served, so reads keep working until the flag is deleted.
+    The default in each generated accessor is the seed's **development** value for that flag, whatever environment the app runs in. Date defaults are baked as `Date(timeIntervalSince1970:)` literals. At runtime the SDK evaluates the configuration it has for the configured environment; the baked default is used only when there is none, or the flag is missing from it.
 
 ## Set up codegen
 
-**Step 1:** Add the plugin to your app target in `Package.swift` (or the Xcode target's Build Phases):
+### 1. Add the build plugin
+
+=== "Swift package"
+
+    ```swift
+    .target(
+        name: "MyApp",
+        dependencies: [.product(name: "Bunting", package: "Bunting-Swift")],
+        plugins: [.plugin(name: "BuntingCodegenPlugin", package: "Bunting-Swift")]
+    )
+    ```
+
+=== "Xcode project"
+
+    Select your app target, open **Build Phases → Run Build Tool Plug-ins**, and add `BuntingCodegenPlugin`. Xcode asks you to trust the plugin the first time it runs.
+
+### 2. Fetch the seed config
+
+You need a `BuntingConfig.plist` first; see [Installation & Configuration](installation.md#add-buntingconfigplist).
+
+=== "Swift package"
+
+    From the package directory:
+
+    ```bash
+    swift package --allow-writing-to-package-directory --allow-network-connections all fetch-config
+    ```
+
+    SwiftPM runs command plugins in a sandbox. The plugin doesn't declare the permissions it needs, so grant them on the command line: network access to download the artifact and its signature, and write access to save `BuntingConfig.json` in the package root. Without `--allow-network-connections`, the fetch fails with "Operation not permitted"; without `--allow-writing-to-package-directory`, the download is verified but the save fails.
+
+=== "Xcode project"
+
+    `swift package` needs a `Package.swift`, so run the `bunting-cli` executable directly from a checkout of the SDK (use the same version your app depends on):
+
+    ```bash
+    git clone --branch 1.0.0 https://github.com/BenjaminBriggs/Bunting-Swift
+    cd Bunting-Swift
+    swift run bunting-cli /path/to/MyApp/BuntingConfig.plist /path/to/MyApp/BuntingConfig.json
+    ```
+
+Either way, the config is downloaded from your `endpoint_url`, its signature is verified, it is decoded with the SDK's own decoder, and only then is `BuntingConfig.json` written. Commit the file: it is the codegen input and the SDK's offline seed.
+
+### 3. Bundle the seed in your app
+
+The SDK loads the seed at runtime from the main bundle, as the fallback when there is no verified cache (see the fallback chain in the [security model](../../concepts/security-model.md)). Add `BuntingConfig.json` to your app target with **Target Membership** checked so it is copied into the app bundle. Codegen finds the file on disk independently (see [where it looks](#buntingcodegenplugin)).
+
+### 4. Build
+
+The codegen plugin runs on every build of the target and regenerates the accessors when the seed changes:
 
 ```swift
-.target(
-    name: "MyApp",
-    dependencies: ["Bunting"],
-    plugins: [.plugin(name: "BuntingCodegenPlugin", package: "Bunting-Swift")]
-)
-```
-
-**Step 2:** Fetch a seed `BuntingConfig.json` using the command plugin. In Xcode, right-click your package → **Bunting** → **Fetch Config**, or from the command line:
-
-```bash
-swift package plugin fetch-config
-```
-
-This downloads the current artifact from your `endpoint_url`, verifies its signature, and writes `BuntingConfig.json` only after verification succeeds. Commit this file: it is both the codegen seed and the SDK's last-resort offline fallback.
-
-**Step 3:** Build. The codegen plugin runs automatically and generates the typed accessors from the seed.
-
-## FetchConfigPlugin (command plugin)
-
-Requires a `BuntingConfig.plist` in your project (see [Installation & Configuration](installation.md)). What it does:
-
-1. Locates your `BuntingConfig.plist`
-2. Fetches `config.json` from the configured endpoint
-3. Reads the compact JWS from the `x-bunting-signature` response header; if absent, fetches `<endpoint>.sig`
-4. Verifies the RS256 signature over the exact fetched bytes
-5. Saves the verified config to `BuntingConfig.json` (only written after verification succeeds)
-
-## BuntingCodegenPlugin (build tool plugin)
-
-Runs automatically during builds. `BuntingConfig.json` is optional: a missing or unusable seed **never fails your build**. If the file is missing, isn't valid JSON, or has no `flags` object, the plugin generates a minimal fallback with an empty `allFlags` list and no flag-specific accessors, so:
-
-- Builds always succeed
-- String-based flag access keeps working
-- Typed accessor paths compile only once the seed JSON is present; referencing a non-existent path is a compile error
-- The build log notes: `Generated fallback accessors (no config available)`
-
-### Skipped flags
-
-Flag values are read by the flag's declared `type`, never by their JSON shape (the same [decoding rules](../../reference/config-artifact.md#decoding-rules-v1-contract) the runtime uses). A flag the SDK would skip gets **no accessor and a build warning** naming the flag, and is listed in the header comment of the generated file. The rest of the seed still generates. A flag is skipped when:
-
-- its `type` isn't one of `bool`, `string`, `int`, `double`, `date`, `json`
-- its development `default` is missing, `null`, or doesn't match the declared type (for example a `date` that is not a UTC instant with at most three fraction digits, or a `json` default that is a raw object instead of a string)
-
-### The one build failure
-
-Codegen fails the build only when two generated names collide. Distinct keys can map to the same Swift identifier (`promo/end_date` and `promo/end/date` both become `promo.endDate`), and a generated property can't reuse the name of an existing `Bunting` property such as `shared` or `environment`. The tool prints an `error:` naming both keys, because silently dropping one flag would be worse than failing. Rename one of the flags in the admin.
-
-## Workflow
-
-### Initial setup
-
-1. Create `BuntingConfig.plist` with your endpoint and public keys
-2. Run **Fetch Config**
-3. Build (codegen runs automatically)
-4. Use typed accessors in your code
-
-### During development
-
-```swift
-// Instead of string keys:
+// Instead of a string key:
 let enabled = Bunting.shared.bool("store/use_new_paywall_design", default: false)
 
-// Use typed accessors:
+// Use the typed accessor:
 let enabled = Bunting.shared.store.useNewPaywallDesign
 ```
 
-Re-run **Fetch Config** after publishing flag changes in the admin to pick up new flags.
+## FetchConfigPlugin
 
-### Before release
+The command plugin looks for `BuntingConfig.plist` in this order, relative to the package directory:
 
-1. Run **Fetch Config** to get the latest flags
-2. The downloaded `BuntingConfig.json` becomes your app's seed configuration
-3. Bundle it with your app for offline-first support; it is step three of the SDK's fallback cascade (see [Bucketing and evaluation](../../concepts/bucketing-and-evaluation.md))
+1. `BuntingConfig.plist`
+2. `Resources/BuntingConfig.plist`
+3. `Example/BuntingExample/BuntingConfig.plist`
 
-## CI integration
+It runs `bunting-cli` with that plist and writes `BuntingConfig.json` to the package root. `bunting-cli` takes the signature from the `x-bunting-signature` response header, or fetches `<endpoint_url>.sig` when the header is absent, and verifies it over the exact downloaded bytes. If the SDK's decoder would reject the artifact, nothing is saved; entries the SDK would skip are printed as warnings.
+
+## BuntingCodegenPlugin
+
+The build plugin looks for `BuntingConfig.json` relative to the package (or Xcode project) directory: first at the root, then in `Resources/`, `Sources/`, `Example/BuntingExample/` and `Example/`, then anywhere inside at most three nested directories, such as `App/Sources/Resources/BuntingConfig.json` (hidden directories are skipped). The first match wins.
+
+### A missing or unusable seed never fails the build
+
+If the seed is missing, isn't valid JSON, or has no `flags` object, the plugin generates a fallback file with an empty `allFlags` list and no flag accessors. The build succeeds, string-keyed reads keep working, and any typed path you reference (an accessor or a `@BuntingFlag` key path) fails to compile until a seed is present.
+
+### Skipped flags
+
+Codegen reads each flag's development `default` by the flag's declared `type`, never by its JSON shape, with the same value rules the runtime uses (see [Decoding rules](../../reference/config-artifact.md#decoding-rules-v1-contract)). A flag is skipped, with a build `warning:` naming it, when:
+
+- its `type` isn't one of `bool`, `string`, `int`, `double`, `date`, `json`;
+- its development `default` is missing, `null`, or not valid for the declared type (for example, a `json` default that is a raw object instead of a string);
+- it uses the legacy `defaultValue` or `defaultdefault` key instead of `default`;
+- its key has no ASCII letters or digits to build a name from.
+
+Skipped flags get no accessor and are listed in the generated file's header comment. The rest of the seed still generates. Read a skipped flag with the string-keyed API if you need it.
+
+### The one build failure
+
+Codegen fails the build only when two generated names collide in the same scope. Distinct keys can map to one identifier (`promo/end_date` and `promo/end/date` both become `promo.endDate`), a root-level flag can clash with a namespace (`store` and `store/...`), and a generated name can't reuse an existing `Bunting` property such as `shared` or `environment`. The tool prints an `error:` naming both keys, because silently dropping one flag would be worse. Rename one of the flags in the dashboard and fetch the seed again.
+
+## Keep the seed current
+
+Fetch the seed again after you [publish](../../dashboard/publishing.md) flag changes you want to reference in code, and before each release, so the bundled fallback is recent. In CI:
 
 ```bash
-# Fetch latest config in your build pipeline
-swift package plugin fetch-config
-
-# Build normally; codegen runs automatically
+swift package --allow-writing-to-package-directory --allow-network-connections all fetch-config
 swift build
 ```
 
-## Underlying tools
+## Command-line tools
 
-The plugins wrap two command-line executables you can also run directly:
+Both plugins wrap executables you can also run yourself (for example, with `swift run` from a checkout).
 
-### bunting-cli
-
-Fetches configuration, verifies the signature, and writes the output only after verification succeeds.
+**`bunting-cli`** fetches, verifies and decodes the config, then writes it:
 
 ```bash
 bunting-cli /path/to/BuntingConfig.plist [output-path]
 ```
 
-Exit codes: `1` usage/plist/file-system error, `2` network error, `3` signature missing or failed, `4` config JSON decode failed.
+The output path defaults to `BuntingConfig.json` in the current directory. Exit codes: `1` usage, plist or file-system error; `2` network error; `3` signature missing or invalid; `4` the SDK would reject the config (invalid JSON or header).
 
-### bunting-codegen
-
-Generates Swift code from a configuration file.
+**`bunting-codegen`** generates the Swift file from a seed:
 
 ```bash
 bunting-codegen /path/to/BuntingConfig.json /path/to/BuntingGenerated.swift
 ```
 
+It exits `0` for a missing or invalid seed (after writing the fallback file) and `1` for a name collision.
+
 ## Troubleshooting
 
-### "BuntingConfig.plist not found"
-
-Ensure the plist is in one of these locations:
-
-- Project root
-- `Resources/` directory
-- `Example/BuntingExample/` directory
-
-### "BuntingConfig.json not found" or invalid config
-
-Your build still succeeds, because the plugin generates the fallback file. To enable typed accessors:
-
-- **Fetch from your backend (recommended):** right-click project → **Bunting** → **Fetch Config**, or `swift package plugin fetch-config`
-- **Create manually:** download the config from your Bunting admin and save it as `BuntingConfig.json` in the project root or app target directory
-
-While in fallback mode, use string-based access (`Bunting.shared.bool("my/flag", default: false)`); typed paths won't exist yet.
-
-### A flag has no typed accessor
-
-The flag was skipped. The build log has a `warning:` line naming the flag and the reason; fix the flag in the admin, re-fetch the seed, and rebuild.
-
-### Build fails with a "Swift identifier" error
-
-Two flag keys map to the same Swift name, or a flag maps to the name of an existing `Bunting` property. The `error:` line names both keys. Rename one of the flags.
-
-### Generated code not updating
-
-1. Clean build: **Product → Clean Build Folder** (⇧⌘K)
-2. Rebuild
-
-### Signature verification failed
-
-Check that:
-
-- Public keys in `BuntingConfig.plist` match your backend's signing keys
-- The backend either injects the compact JWS in the `x-bunting-signature` response header, or serves a sibling `<endpoint>.sig` file at the same path
-- The configuration endpoint is accessible
-
-See [Key Management](../admin/key-management.md) for the admin side of signing keys.
+Plugin errors, missing typed accessors and signature failures are covered in [Troubleshooting](../../reference/troubleshooting.md).
 
 ## Next steps
 
 - [Reading Flags](reading-flags.md): the string-keyed API the generated accessors wrap
 - [Config artifact reference](../../reference/config-artifact.md): the format of `BuntingConfig.json`
-- Plugin source and implementation detail: [BenjaminBriggs/Bunting-Swift](https://github.com/BenjaminBriggs/Bunting-Swift)
+- Plugin source: [`Plugins/`](https://github.com/BenjaminBriggs/Bunting-Swift/tree/main/Plugins) in Bunting-Swift
