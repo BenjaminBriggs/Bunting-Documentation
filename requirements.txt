@@ -2,8 +2,8 @@
 # Dependabot (.github/dependabot.yml) proposes updates.
 # MkDocs 2.0 drops the plugin system this site relies on; stay on 1.x.
 mkdocs==1.6.1
-mkdocs-material==9.7.7
+mkdocs-material==9.8.2
 # Versioned deploys (dev, 1.0, latest); see .github/workflows/deploy.yml.
 mike==2.2.0
 # "Last updated" date on every page; needs full git history in CI.
-mkdocs-git-revision-date-localized-plugin==1.5.0
+mkdocs-git-revision-date-localized-plugin==1.8.0
