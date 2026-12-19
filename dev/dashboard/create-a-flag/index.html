@@ -863,6 +863,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#available-to-web" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Available to web
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-change-is-not-live-yet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2062,6 +2073,8 @@
       
         
       
+        
+      
     
     
     
@@ -2159,6 +2172,34 @@
     
   
     Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/browser-document/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser Document
   
 
     
@@ -2578,6 +2619,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#available-to-web" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Available to web
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-change-is-not-live-yet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2638,7 +2690,7 @@
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>The key and the type are fixed once the flag is created. Apps ship generated, strongly typed code for both, so changing either would break apps already in the field. Pick a key and type you're happy to keep. The display name, description and group can be edited at any time.</p>
+<p>The key and the type are fixed once the flag is created. Apps ship generated, strongly typed code for both, so changing either would break apps already in the field. Pick a key and type you're happy to keep. The display name, description, group and <a href="#available-to-web">web setting</a> can be edited at any time.</p>
 </div>
 <h2 id="step-3-pick-a-type">Step 3: Pick a type<a class="headerlink" href="#step-3-pick-a-type" title="Permanent link">&para;</a></h2>
 <p>The type determines what kind of value the flag holds. There are six:</p>
@@ -2700,6 +2752,9 @@
 <li>add a targeting rule in one environment with the <strong>+</strong> next to <strong>Variants</strong> (see <a href="../../concepts/flags-and-variants/#conditional">Flags &amp; Variants</a>);</li>
 <li>attach it to a test or rollout with the <strong>+</strong> next to <strong>Tests &amp; Rollouts</strong> (see <a href="../ab-test/">Run an A/B Test</a> and <a href="../gradual-rollout/">Run a Gradual Rollout</a>).</li>
 </ul>
+<h2 id="available-to-web">Available to web<a class="headerlink" href="#available-to-web" title="Permanent link">&para;</a></h2>
+<p>Both the create and edit forms have an <strong>Available to web</strong> setting, off by default. Turn it on only for flags a website needs. Websites never download your configuration the way apps do: your own server works out each visitor's values and sends the browser only the flags that are available to web. A flag with the setting off never reaches a browser, and the setting changes nothing for your apps.</p>
+<p>The Flags list marks the flags that are available to web, and can be filtered to show only those, or only the others. For developers, the published flag carries <code>"browser": true</code>; see <a href="../../reference/browser-document/">Browser Document</a>.</p>
 <h2 id="your-change-is-not-live-yet">Your change is not live yet<a class="headerlink" href="#your-change-is-not-live-yet" title="Permanent link">&para;</a></h2>
 <p>Creating or editing a flag only records a <strong>pending change</strong> in the dashboard; your apps won't see anything until you publish. When you're ready, head to <a href="../publishing/">Publish Your Changes</a> to review and release everything you've prepared.</p>
 <h2 id="retiring-a-flag">Retiring a flag<a class="headerlink" href="#retiring-a-flag" title="Permanent link">&para;</a></h2>
@@ -2729,7 +2784,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 11:58:30 UTC">December 19, 2026</span>
   </span>
 
     

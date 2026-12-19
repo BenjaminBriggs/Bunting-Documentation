@@ -1924,6 +1924,8 @@
       
         
       
+        
+      
     
     
     
@@ -2024,6 +2026,34 @@
     
   
     Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../browser-document/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser Document
   
 
     
@@ -2203,6 +2233,17 @@
     <span class="md-ellipsis">
       
         What the admin checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-browser-key-and-server-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The browser key and server sets
       
     </span>
   </a>
@@ -2607,6 +2648,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#the-browser-key-and-server-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The browser key and server sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#bootstrap-documents" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2680,7 +2732,7 @@
 <td>1.0.0</td>
 <td>1.0.0</td>
 <td>1</td>
-<td><code>2026-10-17.2</code></td>
+<td><code>2026-12-19.1</code></td>
 <td>1</td>
 </tr>
 </tbody>
@@ -2758,6 +2810,8 @@
 <p>An SDK reads any artifact with a <code>schema_version</code> it supports. Every current SDK supports only <code>schema_version</code> 1, so every artifact a 1.0 admin publishes is readable by every 1.0 SDK.</p>
 <h3 id="what-the-admin-checks">What the admin checks<a class="headerlink" href="#what-the-admin-checks" title="Permanent link">&para;</a></h3>
 <p>The admin refuses to publish anything its own reference decoder would skip, drop or neutralize, so its artifacts always decode losslessly with the SDK release certified against the same bundle. It does not know which SDK versions are in the field. An admin that starts emitting a new type will publish it, and apps on older SDKs then degrade as described above until they update.</p>
+<h3 id="the-browser-key-and-server-sets">The <code>browser</code> key and server sets<a class="headerlink" href="#the-browser-key-and-server-sets" title="Permanent link">&para;</a></h3>
+<p>The flag-level <a href="../config-artifact/#flags"><code>browser</code> key</a> and the conformance bundle's <a href="../../contributing/changing-the-contract/#server-sets">server sets</a> are for servers that evaluate flags for browsers. Mobile SDKs ignore <code>browser</code>, so making a flag available to web changes nothing in apps, whatever their SDK version. Mobile conformance runners read only the bundle's <code>sets</code> and ignore its <code>server_sets</code>. How browser clients handle a <a href="../browser-document/#compatibility">browser document</a> from a newer server is on that page.</p>
 <h3 id="bootstrap-documents">Bootstrap documents<a class="headerlink" href="#bootstrap-documents" title="Permanent link">&para;</a></h3>
 <p>The admin generates each app's bootstrap in two formats: <code>BuntingConfig.plist</code> for the Swift SDK and <code>bunting_config.json</code> for the Android SDK. Its fields are described in the installation guides for <a href="../../developers/swift/installation/">Swift</a> and <a href="../../developers/android/installation/">Android</a>; the conformance bundle's <code>bootstrap</code> set pins the shared rules (<code>endpoint_url</code> ends with <code>config.json</code>, and every public key is kept in order).</p>
 <h2 id="changing-these-versions">Changing these versions<a class="headerlink" href="#changing-these-versions" title="Permanent link">&para;</a></h2>
@@ -2782,7 +2836,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 11:58:30 UTC">December 19, 2026</span>
   </span>
 
     

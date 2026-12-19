@@ -1922,6 +1922,8 @@
       
         
       
+        
+      
     
     
     
@@ -2019,6 +2021,34 @@
     
   
     Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/browser-document/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser Document
   
 
     
@@ -2365,6 +2395,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#server-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server sets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-update-the-spec" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2534,6 +2575,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#server-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server sets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1-update-the-spec" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2647,7 +2699,7 @@
 
 
 <h1 id="changing-the-wire-contract">Changing the Wire Contract<a class="headerlink" href="#changing-the-wire-contract" title="Permanent link">&para;</a></h1>
-<p>The wire contract is everything the admin and the SDKs must agree on byte for byte: the <a href="../../reference/config-artifact/">config artifact</a> format and its decoding rules, condition and variant evaluation, bucketing, the <a href="../../reference/config-fingerprint/">config fingerprint</a>, the detached signature, and the shared bootstrap rules. It is pinned by the conformance bundle the admin generates, and every SDK fails its tests if it disagrees with that bundle.</p>
+<p>The wire contract is everything the admin and the SDKs must agree on byte for byte: the <a href="../../reference/config-artifact/">config artifact</a> format and its decoding rules, condition and variant evaluation, bucketing, the <a href="../../reference/config-fingerprint/">config fingerprint</a>, the detached signature, the shared bootstrap rules, and the <a href="../../reference/browser-document/">browser document</a> a server sends browsers. It is pinned by the conformance bundle the admin generates, and every SDK fails its tests if it disagrees with that bundle.</p>
 <p>Any change to the contract, however small, follows the steps on this page, in this order. Skipping one leaves an SDK certified against a bundle that no longer describes what the admin publishes.</p>
 <h2 id="additive-or-breaking">Additive or breaking<a class="headerlink" href="#additive-or-breaking" title="Permanent link">&para;</a></h2>
 <p>Decide first which kind of change you are making, because it decides whether <code>schema_version</code> changes.</p>
@@ -2662,8 +2714,16 @@
 <p><strong>Breaking changes</strong> bump <code>schema_version</code>. They are changes that an existing SDK would misread rather than skip: changing the meaning or encoding of an existing field, changing a header field, or removing something decoders require. Every current decoder accepts exactly one <code>schema_version</code> and rejects any other, keeping its cached config, so an admin that publishes a new <code>schema_version</code> stops updating every app on an older SDK. Ship SDKs that accept the new version first.</p>
 <p><strong>Changes to existing semantics</strong>, such as how an operator compares values or how a bucket is computed, don't change the format, so older SDKs keep reading new artifacts. But devices on different SDK versions then resolve the same artifact differently, and bucketing changes move users between groups. Treat these as contract changes: they need a new bundle, a note on the compatibility page and a deliberate decision about <code>schema_version</code>.</p>
 <p><strong>Fingerprint layout changes</strong> (bit widths, packing, CRC) bump the fingerprint <code>fmt</code>, which is independent of <code>schema_version</code>. A change to which paths a variant contributes is an artifact contract change too, because encoder and decoder both enumerate paths from the artifact.</p>
+<p><strong>Browser document changes</strong> follow the same split, with the document's <code>format</code> in place of <code>schema_version</code>; see <a href="../../reference/browser-document/#compatibility">Browser Document</a>.</p>
+<h2 id="server-sets">Server sets<a class="headerlink" href="#server-sets" title="Permanent link">&para;</a></h2>
+<p>The bundle's <code>manifest.json</code> lists two kinds of vector set:</p>
+<ul>
+<li><strong><code>sets</code></strong> are for every SDK. The Swift and Android runners each check that <code>sets</code> lists exactly the sets they run. One of them, <code>empty_fields</code>, pins the rule that an <a href="../../reference/config-artifact/#conditions">empty context value counts as missing</a>.</li>
+<li><strong><code>server_sets</code></strong> are only for SDKs that evaluate on a server and send the results to browsers: <code>absent_fields</code> pins the <a href="../../reference/config-artifact/#conditions">missing context value rule</a>, and <code>browser_document</code> pins the <a href="../../reference/browser-document/">browser document</a>. Mobile runners read only <code>sets</code> and ignore this key.</li>
+</ul>
+<p>So adding or changing a server set needs no change to the mobile runners. It still changes the bundle, so it still takes every step below: a new bundle version, a regenerated bundle, a vendored copy in each SDK and new runner version pins, because each SDK fails its tests when its vendored copy differs from the version it pins. What a runner must do with each server set is in the bundle's <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/conformance/README.md">README</a>.</p>
 <h2 id="1-update-the-spec">1. Update the spec<a class="headerlink" href="#1-update-the-spec" title="Permanent link">&para;</a></h2>
-<p>Change <a href="../../reference/config-artifact/">Config Artifact</a> (and <a href="../../reference/config-fingerprint/">Config Fingerprint</a> if the fingerprint is affected) in <a href="https://github.com/BenjaminBriggs/Bunting-Documentation">Bunting-Documentation</a> first. Writing the rule down before the code makes the review of every later PR a check against the page.</p>
+<p>Change <a href="../../reference/config-artifact/">Config Artifact</a> (and <a href="../../reference/config-fingerprint/">Config Fingerprint</a> if the fingerprint is affected, or <a href="../../reference/browser-document/">Browser Document</a> if what a server sends browsers is) in <a href="https://github.com/BenjaminBriggs/Bunting-Documentation">Bunting-Documentation</a> first. Writing the rule down before the code makes the review of every later PR a check against the page.</p>
 <h2 id="2-change-the-reference-implementation-and-generator">2. Change the reference implementation and generator<a class="headerlink" href="#2-change-the-reference-implementation-and-generator" title="Permanent link">&para;</a></h2>
 <p>In <a href="https://github.com/BenjaminBriggs/Bunting-Admin">Bunting-Admin</a>:</p>
 <ul>
@@ -2671,9 +2731,10 @@
 <li><a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/config-generator.ts"><code>src/lib/config-generator.ts</code></a>: what the admin emits.</li>
 <li><a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/config-validation.ts"><code>src/lib/config-validation.ts</code></a>: extra publish-time checks.</li>
 <li><a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/flag-evaluation.ts"><code>src/lib/flag-evaluation.ts</code></a>, <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/bucketing.ts"><code>src/lib/bucketing.ts</code></a> and <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/fingerprint.ts"><code>src/lib/fingerprint.ts</code></a>: the reference implementations that compute expected values.</li>
+<li><a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/browser-document.ts"><code>src/lib/browser-document.ts</code></a>: the reference browser document producer and consumer, and the document's JSON Schema.</li>
 <li><a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/scripts/generate-vectors.ts"><code>scripts/generate-vectors.ts</code></a>: add fixtures and cases that exercise the change. Expected values must come from calling the reference functions, never from hand-written answers.</li>
 </ul>
-<p>If you add a new vector set, also add it to the set list in <code>tests/unit/conformance-bundle.test.ts</code>.</p>
+<p>If you add a new vector set, also add it to the set list in <code>tests/unit/conformance-bundle.test.ts</code>; a new server set goes in that file's server set list.</p>
 <h2 id="3-bump-the-bundle-version">3. Bump the bundle version<a class="headerlink" href="#3-bump-the-bundle-version" title="Permanent link">&para;</a></h2>
 <p>Set <code>BUNDLE_VERSION</code> at the top of <code>scripts/generate-vectors.ts</code> to a new <code>YYYY-MM-DD.N</code> version: the date of the change, with <code>N</code> counting bundles cut that day. The generator writes this version into every file of the bundle, so bump it before regenerating.</p>
 <h2 id="4-regenerate-the-bundle">4. Regenerate the bundle<a class="headerlink" href="#4-regenerate-the-bundle" title="Permanent link">&para;</a></h2>
@@ -2717,7 +2778,7 @@
 </tr>
 </tbody>
 </table>
-<p>A new vector set also needs a runner in each SDK; both runners check that the manifest lists exactly the sets they run.</p>
+<p>A new vector set in <code>sets</code> also needs a runner in each SDK; both runners check that the manifest's <code>sets</code> lists exactly the sets they run. A new <a href="#server-sets">server set</a> doesn't.</p>
 <p>Then implement the change in each SDK and run its gate:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Swift</label><label for="__tabbed_2_2">Android</label></div>
 <div class="tabbed-content">
@@ -2762,7 +2823,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 11:58:30 UTC">December 19, 2026</span>
   </span>
 
     

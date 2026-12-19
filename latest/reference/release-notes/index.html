@@ -1924,6 +1924,8 @@
       
         
       
+        
+      
     
     
     
@@ -2024,6 +2026,34 @@
     
   
     Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../browser-document/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser Document
   
 
     
@@ -2482,8 +2512,8 @@
 <p class="admonition-title">Release candidate</p>
 <p>The 1.0 components are release candidates: they are on each repository's <code>main</code> but not yet tagged.</p>
 </div>
-<p>The first stable release: admin 1.0.0, Swift SDK 1.0.0 and Android SDK 1.0.0, all implementing <code>schema_version</code> 1 and certified against conformance bundle <code>2026-10-17.2</code>.</p>
-<p><strong>The v1 wire contract.</strong> The admin's reference decoder defines how every SDK reads a config (<a href="../config-artifact/#decoding-rules-v1-contract">Decoding rules</a>). One bad entry no longer rejects a whole config: an unknown flag type skips that flag, an unknown condition never matches, and only a bad header rejects the artifact. Values decode by the flag's declared type. A user in an A/B test's remainder falls through to the next variant or the default.</p>
+<p>The first stable release: admin 1.0.0, Swift SDK 1.0.0 and Android SDK 1.0.0, all implementing <code>schema_version</code> 1 and certified against conformance bundle <code>2026-12-19.1</code>.</p>
+<p><strong>The v1 wire contract.</strong> The admin's reference decoder defines how every SDK reads a config (<a href="../config-artifact/#decoding-rules-v1-contract">Decoding rules</a>). One bad entry no longer rejects a whole config: an unknown flag type skips that flag, an unknown condition never matches, and only a bad header rejects the artifact. Values decode by the flag's declared type. A user in an A/B test's remainder falls through to the next variant or the default. A condition on a missing or empty context value never matches, whatever its operator (<a href="../config-artifact/#conditions">Conditions</a>).</p>
 <p><strong>Admin.</strong></p>
 <ul>
 <li>Ships as the container image <code>ghcr.io/benjaminbriggs/bunting-admin</code> with a deploy bundle (Caddy for HTTPS, nightly and off-host database backups) and a Render blueprint. See <a href="../../developers/admin/production-deployment/">Production Deployment</a>.</li>
@@ -2491,6 +2521,7 @@
 <li>Signing keys have active, standby and retired states, are encrypted at rest with AWS KMS or AES-256-GCM, and can be exported and imported. See <a href="../../developers/admin/key-management/">Signing Keys &amp; Security Operations</a>.</li>
 <li>Sign-in through OpenID Connect, Google, GitHub or Microsoft, or an authenticating reverse proxy, with <code>ADMIN</code> and <code>DEVELOPER</code> roles. See <a href="../../developers/admin/authentication/">Authentication &amp; Access Control</a>.</li>
 <li>Completing a test or rollout keeps what users were getting; abandoning it removes it.</li>
+<li>An <strong>Available to web</strong> setting on each flag, off by default, marks the flags a server may send to browsers in a <a href="../browser-document/">browser document</a>. Apps ignore it.</li>
 <li>Upgrading from an earlier build: read the <a href="../../developers/admin/upgrading/#100">1.0.0 version notes</a>.</li>
 </ul>
 <p><strong>Swift SDK.</strong></p>
@@ -2524,7 +2555,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 11:58:30 UTC">December 19, 2026</span>
   </span>
 
     

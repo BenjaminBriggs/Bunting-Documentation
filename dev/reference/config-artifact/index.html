@@ -1924,6 +1924,8 @@
       
         
       
+        
+      
     
     
     
@@ -2386,6 +2388,34 @@
     
   
     Config Fingerprint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../browser-document/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser Document
   
 
     
@@ -3080,6 +3110,7 @@
 
 <h1 id="config-artifact-configjson">Config Artifact (config.json)<a class="headerlink" href="#config-artifact-configjson" title="Permanent link">&para;</a></h1>
 <p>The config artifact is a single static JSON file that holds every flag, test and rollout for one app in all three environments. The admin publishes it to object storage behind a CDN together with a detached JWS signature; the SDKs fetch it, verify the signature offline, decode it and evaluate every flag locally. This page is the wire contract shared by the admin and both SDKs.</p>
+<p>Browsers never receive the artifact. A server evaluates it for each visitor and sends the browser a <a href="../browser-document/">browser document</a> instead, holding only the values of flags marked available to web.</p>
 <p>The contract is defined by code, and this page describes that code:</p>
 <ul>
 <li>The admin's reference decoder, <a href="https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/artifact-decoder.ts"><code>src/lib/artifact-decoder.ts</code></a>, defines how an artifact decodes.</li>
@@ -3255,6 +3286,11 @@
 <td>Only the JSON value <code>true</code> counts. The admin writes it for archived flags, which stay in the artifact so shipped apps keep resolving them. SDK codegen marks the accessor deprecated, and the SDKs fire <code>didReadDeprecatedFlag</code> on first read.</td>
 </tr>
 <tr>
+<td><code>browser</code></td>
+<td>No</td>
+<td>Only the JSON value <code>true</code> counts: a server may send this flag's evaluated value to browsers, in a <a href="../browser-document/">browser document</a>. Absent, or any other value, means it may not. The admin writes <code>"browser": true</code> for flags marked <a href="../../dashboard/create-a-flag/#available-to-web">available to web</a> and leaves the key out otherwise. Mobile SDKs ignore it.</td>
+</tr>
+<tr>
 <td><code>development</code>, <code>beta</code>, <code>production</code></td>
 <td>Yes</td>
 <td>One environment object each. An SDK uses only the object for the environment it was configured with.</td>
@@ -3389,12 +3425,18 @@
 </code></pre></div>
 <p>A condition has a <code>type</code>, an <code>operator</code> and <code>values</code>, an array of strings. Conditions appear in <code>conditional</code> variants and as entry conditions on tests and rollouts.</p>
 <p><strong>Conditions are AND-only.</strong> A variant, test or rollout matches only if every one of its conditions matches, and an empty list matches. There is no OR within a list; express OR as separate variants.</p>
+<p><strong>A condition on a missing context value never matches</strong>, whatever its operator: with no value to compare, <code>does_not_equals</code> and <code>not_in</code> fail too. <strong>An empty string counts as missing</strong>, so a condition on an empty value never matches either, and an empty version or build number doesn't compare as 0. On a device only <code>device_class</code>, <code>region</code> and the reserved <code>manufacturer</code> attribute can be missing (see <a href="#context-values">Context values</a>), but any value can be empty, for example in a context the app builds itself. A server evaluating for a browser often has far less: only the identifier used for <a href="#bucketing">bucketing</a> is certain, so a condition on <code>os_version</code>, say, never matches there. Three sets in the conformance bundle pin this rule:</p>
+<ul>
+<li><code>evaluation</code>, for the values a device can miss.</li>
+<li><code>empty_fields</code>, for an empty value in every version and list condition type with each of its operators, and in <code>manufacturer</code>.</li>
+<li><code>absent_fields</code>, one of the <a href="../../contributing/changing-the-contract/#server-sets">server sets</a>, for a missing value in every version and list condition type with each of its operators.</li>
+</ul>
 <p>A condition whose type or operator a decoder doesn't recognize, or whose <code>values</code> are not all strings, never matches (see <a href="#decoding-rules-v1-contract">Decoding rules</a>). So does a recognized operator used with a type it doesn't apply to, such as <code>in</code> on <code>os_version</code> or <code>custom</code> on <code>platform</code>. That one is decided at evaluation, not by the decoder, and the admin doesn't refuse it at publish. <code>custom_attribute</code> conditions accept any recognized operator (see <a href="#custom-attribute-conditions">Custom attribute conditions</a>).</p>
 <p>The admin's condition editor keeps a client-side <code>id</code> on each condition; the generator strips it, so <code>id</code> never appears in the artifact.</p>
 <h3 id="version-conditions">Version conditions<a class="headerlink" href="#version-conditions" title="Permanent link">&para;</a></h3>
 <p>Types <code>os_version</code> and <code>app_version</code>. The SDKs compare versions numerically, segment by segment:</p>
 <ol>
-<li>Each version string becomes the list of its digit runs, so every non-digit character acts as a separator. <code>18.5.0</code> is <code>[18, 5, 0]</code>, <code>2.0</code> is <code>[2, 0]</code> and <code>1.2.3-beta4</code> is <code>[1, 2, 3, 4]</code>. A string with no digits is the empty list.</li>
+<li>Each version string becomes the list of its digit runs, so every non-digit character acts as a separator. <code>18.5.0</code> is <code>[18, 5, 0]</code>, <code>2.0</code> is <code>[2, 0]</code> and <code>1.2.3-beta4</code> is <code>[1, 2, 3, 4]</code>. A non-empty string with no digits, such as <code>unknown</code>, is the empty list.</li>
 <li>Two lists compare element by element; missing elements count as 0. So <code>2.0</code> equals <code>2.0.0</code>, and <code>10.0</code> is greater than <code>9.9</code>.</li>
 </ol>
 <table>
@@ -3437,14 +3479,14 @@
 </table>
 <p>Values after the first are ignored by the single-value operators. A missing <code>values[0]</code> compares as the empty list, that is as <code>0</code>.</p>
 <h3 id="build-number-conditions">Build number conditions<a class="headerlink" href="#build-number-conditions" title="Permanent link">&para;</a></h3>
-<p>Type <code>build_number</code> takes the same seven operators, but compares integers. The SDKs parse the device's build number as an integer and each target value as an integer.</p>
+<p>Type <code>build_number</code> takes the same seven operators, but compares integers. The SDKs parse the device's build number as an integer and each target value as an integer. An empty build number is missing, so no condition on it matches.</p>
 <ul>
 <li>A target value that is not an integer makes the condition never match, for every operator.</li>
 <li><code>between</code> requires exactly two values, both integers, and is inclusive.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Non-integer build numbers compare as 0</p>
-<p>A device build number that is not a plain integer is treated as <code>0</code>. iOS allows dotted <code>CFBundleVersion</code> values such as <code>1.2.3</code>, so on those apps every <code>build_number</code> condition compares <code>0</code> against its target. On Android, a <code>versionCode</code> above 2147483647 is also treated as <code>0</code>. This is current behavior and may change in a later contract revision.</p>
+<p>A non-empty device build number that is not a plain integer is treated as <code>0</code>. iOS allows dotted <code>CFBundleVersion</code> values such as <code>1.2.3</code>, so on those apps every <code>build_number</code> condition compares <code>0</code> against its target. On Android, a <code>versionCode</code> above 2147483647 is also treated as <code>0</code>. This is current behavior and may change in a later contract revision.</p>
 </div>
 <h3 id="list-conditions">List conditions<a class="headerlink" href="#list-conditions" title="Permanent link">&para;</a></h3>
 <p>Types <code>platform</code>, <code>device_class</code>, <code>device_model</code>, <code>region</code> and <code>language</code>.</p>
@@ -3466,12 +3508,12 @@
 </tr>
 </tbody>
 </table>
-<p>Matching is exact and case-sensitive. If the device has no value for <code>device_class</code> or <code>region</code>, both <code>in</code> and <code>not_in</code> fail.</p>
+<p>Matching is exact and case-sensitive. If the device has no value, or an empty one, both <code>in</code> and <code>not_in</code> fail. On a device only <code>device_class</code> and <code>region</code> can have no value.</p>
 <p><code>platform</code> values are <code>ios</code>, <code>android</code>, <code>macos</code>, <code>watchos</code>, <code>tvos</code>, <code>visionos</code> and <code>web</code>. <code>device_class</code> values are <code>phone</code>, <code>tablet</code>, <code>desktop</code>, <code>tv</code>, <code>watch</code> and <code>headset</code>. The two are independent axes: an iPad is <code>platform: ios</code> with <code>device_class: tablet</code>, and there is no <code>ipados</code> platform. The admin refuses to publish any other <code>platform</code> or <code>device_class</code> value. Its rule builder also offers the group tokens <code>everything</code> and <code>all_apple</code>; the generator expands them to concrete platforms (<code>everything</code> to all seven, <code>all_apple</code> to <code>ios</code>, <code>macos</code>, <code>watchos</code>, <code>tvos</code> and <code>visionos</code>), so tokens never reach the artifact.</p>
 <h3 id="custom-attribute-conditions">Custom attribute conditions<a class="headerlink" href="#custom-attribute-conditions" title="Permanent link">&para;</a></h3>
 <p>Type <code>custom_attribute</code>. <code>values[0]</code> names the attribute; a condition with no values never matches. The admin always writes the operator <code>custom</code>. The SDKs require the operator to be one they recognize, but otherwise don't consult it.</p>
 <ul>
-<li><strong>Reserved attributes</strong> are populated by the SDK, not the app. The only reserved name is <code>manufacturer</code>. The condition matches when the device's manufacturer is one of <code>values[1]</code> onward. If the SDK has no manufacturer value, the condition fails; the app's resolver is never asked.</li>
+<li><strong>Reserved attributes</strong> are populated by the SDK, not the app. The only reserved name is <code>manufacturer</code>. The condition matches when the device's manufacturer is one of <code>values[1]</code> onward. If the SDK has no manufacturer value, or an empty one, the condition fails; the app's resolver is never asked.</li>
 <li><strong>Any other name</strong> is passed to the custom-attribute resolver the app registered at configure time, which returns true or false. <code>values[1]</code> onward are ignored. Without a resolver the condition fails.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom_attribute"</span><span class="p">,</span><span class="w"> </span><span class="nt">"operator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom"</span><span class="p">,</span><span class="w"> </span><span class="nt">"values"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"manufacturer"</span><span class="p">,</span><span class="w"> </span><span class="s2">"samsung"</span><span class="p">,</span><span class="w"> </span><span class="s2">"google"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
@@ -3953,7 +3995,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 14, 2026 14:02:54 UTC">December 14, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 11:58:30 UTC">December 19, 2026</span>
   </span>
 
     
