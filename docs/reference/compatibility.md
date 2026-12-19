@@ -6,7 +6,7 @@ Bunting ships as three components that meet at one contract: the admin publishes
 
 | Product release | Admin | Swift SDK | Android SDK | `schema_version` | Conformance bundle | Fingerprint `fmt` |
 |---|---|---|---|---|---|---|
-| 1.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1 | `2026-10-17.2` | 1 |
+| 1.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1 | `2026-12-19.1` | 1 |
 
 - **Admin** ships as the container image `ghcr.io/benjaminbriggs/bunting-admin`.
 - **Swift SDK** is a Swift package, [Bunting-Swift](https://github.com/BenjaminBriggs/Bunting-Swift).
@@ -56,6 +56,10 @@ An SDK reads any artifact with a `schema_version` it supports. Every current SDK
 ### What the admin checks
 
 The admin refuses to publish anything its own reference decoder would skip, drop or neutralize, so its artifacts always decode losslessly with the SDK release certified against the same bundle. It does not know which SDK versions are in the field. An admin that starts emitting a new type will publish it, and apps on older SDKs then degrade as described above until they update.
+
+### The `browser` key and server sets
+
+The flag-level [`browser` key](config-artifact.md#flags) and the conformance bundle's [server sets](../contributing/changing-the-contract.md#server-sets) are for servers that evaluate flags for browsers. Mobile SDKs ignore `browser`, so making a flag available to web changes nothing in apps, whatever their SDK version. Mobile conformance runners read only the bundle's `sets` and ignore its `server_sets`. How browser clients handle a [browser document](browser-document.md#compatibility) from a newer server is on that page.
 
 ### Bootstrap documents
 

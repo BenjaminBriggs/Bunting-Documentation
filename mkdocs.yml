@@ -139,6 +139,7 @@ nav:
       - reference/index.md
       - Config Artifact (config.json): reference/config-artifact.md
       - Config Fingerprint: reference/config-fingerprint.md
+      - Browser Document: reference/browser-document.md
       - Admin API: reference/admin-api.md
       - Compatibility: reference/compatibility.md
       - Release Notes: reference/release-notes.md

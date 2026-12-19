@@ -32,6 +32,7 @@ When a change is visible to someone using or running Bunting, update the page th
 | The image, deploy bundle, migrations or boot checks | [Production Deployment](../developers/admin/production-deployment.md), plus a version note in [Upgrading](../developers/admin/upgrading.md) when operators must act |
 | The config artifact, decoding, evaluation or bucketing | [Config Artifact](../reference/config-artifact.md), following [Changing the Wire Contract](changing-the-contract.md) |
 | The config fingerprint | [Config Fingerprint](../reference/config-fingerprint.md) |
+| The browser document a server sends browsers | [Browser Document](../reference/browser-document.md), following [Changing the Wire Contract](changing-the-contract.md) |
 | The Swift SDK's public API or plugins | [Swift SDK](../developers/swift/installation.md) pages and the [Swift Quickstart](../getting-started/swift-quickstart.md) |
 | The Android SDK's public API or Gradle plugin | [Android SDK](../developers/android/installation.md) pages and the [Android Quickstart](../getting-started/android-quickstart.md) |
 | A version, minimum platform or conformance bundle | [Compatibility](../reference/compatibility.md) |

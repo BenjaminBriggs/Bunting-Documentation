@@ -1,6 +1,6 @@
 # Changing the Wire Contract
 
-The wire contract is everything the admin and the SDKs must agree on byte for byte: the [config artifact](../reference/config-artifact.md) format and its decoding rules, condition and variant evaluation, bucketing, the [config fingerprint](../reference/config-fingerprint.md), the detached signature, and the shared bootstrap rules. It is pinned by the conformance bundle the admin generates, and every SDK fails its tests if it disagrees with that bundle.
+The wire contract is everything the admin and the SDKs must agree on byte for byte: the [config artifact](../reference/config-artifact.md) format and its decoding rules, condition and variant evaluation, bucketing, the [config fingerprint](../reference/config-fingerprint.md), the detached signature, the shared bootstrap rules, and the [browser document](../reference/browser-document.md) a server sends browsers. It is pinned by the conformance bundle the admin generates, and every SDK fails its tests if it disagrees with that bundle.
 
 Any change to the contract, however small, follows the steps on this page, in this order. Skipping one leaves an SDK certified against a bundle that no longer describes what the admin publishes.
 
@@ -23,9 +23,20 @@ Additive does not mean invisible. Apps on older SDKs lose the new entries, so re
 
 **Fingerprint layout changes** (bit widths, packing, CRC) bump the fingerprint `fmt`, which is independent of `schema_version`. A change to which paths a variant contributes is an artifact contract change too, because encoder and decoder both enumerate paths from the artifact.
 
+**Browser document changes** follow the same split, with the document's `format` in place of `schema_version`; see [Browser Document](../reference/browser-document.md#compatibility).
+
+## Server sets
+
+The bundle's `manifest.json` lists two kinds of vector set:
+
+- **`sets`** are for every SDK. The Swift and Android runners each check that `sets` lists exactly the sets they run. One of them, `empty_fields`, pins the rule that an [empty context value counts as missing](../reference/config-artifact.md#conditions).
+- **`server_sets`** are only for SDKs that evaluate on a server and send the results to browsers: `absent_fields` pins the [missing context value rule](../reference/config-artifact.md#conditions), and `browser_document` pins the [browser document](../reference/browser-document.md). Mobile runners read only `sets` and ignore this key.
+
+So adding or changing a server set needs no change to the mobile runners. It still changes the bundle, so it still takes every step below: a new bundle version, a regenerated bundle, a vendored copy in each SDK and new runner version pins, because each SDK fails its tests when its vendored copy differs from the version it pins. What a runner must do with each server set is in the bundle's [README](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/conformance/README.md).
+
 ## 1. Update the spec
 
-Change [Config Artifact](../reference/config-artifact.md) (and [Config Fingerprint](../reference/config-fingerprint.md) if the fingerprint is affected) in [Bunting-Documentation](https://github.com/BenjaminBriggs/Bunting-Documentation) first. Writing the rule down before the code makes the review of every later PR a check against the page.
+Change [Config Artifact](../reference/config-artifact.md) (and [Config Fingerprint](../reference/config-fingerprint.md) if the fingerprint is affected, or [Browser Document](../reference/browser-document.md) if what a server sends browsers is) in [Bunting-Documentation](https://github.com/BenjaminBriggs/Bunting-Documentation) first. Writing the rule down before the code makes the review of every later PR a check against the page.
 
 ## 2. Change the reference implementation and generator
 
@@ -35,9 +46,10 @@ In [Bunting-Admin](https://github.com/BenjaminBriggs/Bunting-Admin):
 - [`src/lib/config-generator.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/config-generator.ts): what the admin emits.
 - [`src/lib/config-validation.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/config-validation.ts): extra publish-time checks.
 - [`src/lib/flag-evaluation.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/flag-evaluation.ts), [`src/lib/bucketing.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/bucketing.ts) and [`src/lib/fingerprint.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/fingerprint.ts): the reference implementations that compute expected values.
+- [`src/lib/browser-document.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/browser-document.ts): the reference browser document producer and consumer, and the document's JSON Schema.
 - [`scripts/generate-vectors.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/scripts/generate-vectors.ts): add fixtures and cases that exercise the change. Expected values must come from calling the reference functions, never from hand-written answers.
 
-If you add a new vector set, also add it to the set list in `tests/unit/conformance-bundle.test.ts`.
+If you add a new vector set, also add it to the set list in `tests/unit/conformance-bundle.test.ts`; a new server set goes in that file's server set list.
 
 ## 3. Bump the bundle version
 
@@ -81,7 +93,7 @@ Each runner asserts that the vendored bundle's version matches a pinned constant
 | Swift | `ConformanceRunnerTests.bundleVersion` in [`Tests/BuntingTests/ConformanceRunnerTests.swift`](https://github.com/BenjaminBriggs/Bunting-Swift/blob/main/Tests/BuntingTests/ConformanceRunnerTests.swift) |
 | Android | `BuildInfo.CONFORMANCE_BUNDLE_VERSION` in [`bunting/src/main/kotlin/com/bunting/BuildInfo.kt`](https://github.com/BenjaminBriggs/Bunting-Android/blob/main/bunting/src/main/kotlin/com/bunting/BuildInfo.kt), and the matching assertion in [`bunting/src/test/kotlin/com/bunting/BuildSmokeTest.kt`](https://github.com/BenjaminBriggs/Bunting-Android/blob/main/bunting/src/test/kotlin/com/bunting/BuildSmokeTest.kt) |
 
-A new vector set also needs a runner in each SDK; both runners check that the manifest lists exactly the sets they run.
+A new vector set in `sets` also needs a runner in each SDK; both runners check that the manifest's `sets` lists exactly the sets they run. A new [server set](#server-sets) doesn't.
 
 Then implement the change in each SDK and run its gate:
 
