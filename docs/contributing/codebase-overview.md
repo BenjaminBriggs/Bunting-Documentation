@@ -161,7 +161,7 @@ The [config artifact reference](../reference/config-artifact.md) on this site is
 
 ### Conformance vectors
 
-The admin generates the conformance bundle from its reference implementations with `pnpm run generate-vectors` ([`scripts/generate-vectors.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/scripts/generate-vectors.ts)). The bundle has a `manifest.json` carrying its version (currently `2026-10-17.2`), six vector sets (`bootstrap`, `bucketing`, `decoding`, `evaluation`, `fingerprint`, `signature`) and test keys.
+The admin generates the conformance bundle from its reference implementations with `pnpm run generate-vectors` ([`scripts/generate-vectors.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/scripts/generate-vectors.ts)). The bundle has a `manifest.json` carrying its version, seven vector sets that every SDK runs (`bootstrap`, `bucketing`, `decoding`, `empty_fields`, `evaluation`, `fingerprint`, `signature`), two [server sets](changing-the-contract.md#server-sets) that only SDKs evaluating for browsers run (`absent_fields`, `browser_document`), the JSON Schema for the [browser document](../reference/browser-document.md), and test keys.
 
 | Copy | Location | Runner |
 |---|---|---|

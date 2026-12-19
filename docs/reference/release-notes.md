@@ -11,9 +11,9 @@ Each product release groups versions of the admin and the two SDKs that are cert
 !!! note "Release candidate"
     The 1.0 components are release candidates: they are on each repository's `main` but not yet tagged.
 
-The first stable release: admin 1.0.0, Swift SDK 1.0.0 and Android SDK 1.0.0, all implementing `schema_version` 1 and certified against conformance bundle `2026-10-17.2`.
+The first stable release: admin 1.0.0, Swift SDK 1.0.0 and Android SDK 1.0.0, all implementing `schema_version` 1 and certified against conformance bundle `2026-12-19.1`.
 
-**The v1 wire contract.** The admin's reference decoder defines how every SDK reads a config ([Decoding rules](config-artifact.md#decoding-rules-v1-contract)). One bad entry no longer rejects a whole config: an unknown flag type skips that flag, an unknown condition never matches, and only a bad header rejects the artifact. Values decode by the flag's declared type. A user in an A/B test's remainder falls through to the next variant or the default.
+**The v1 wire contract.** The admin's reference decoder defines how every SDK reads a config ([Decoding rules](config-artifact.md#decoding-rules-v1-contract)). One bad entry no longer rejects a whole config: an unknown flag type skips that flag, an unknown condition never matches, and only a bad header rejects the artifact. Values decode by the flag's declared type. A user in an A/B test's remainder falls through to the next variant or the default. A condition on a missing or empty context value never matches, whatever its operator ([Conditions](config-artifact.md#conditions)).
 
 **Admin.**
 
@@ -22,6 +22,7 @@ The first stable release: admin 1.0.0, Swift SDK 1.0.0 and Android SDK 1.0.0, al
 - Signing keys have active, standby and retired states, are encrypted at rest with AWS KMS or AES-256-GCM, and can be exported and imported. See [Signing Keys & Security Operations](../developers/admin/key-management.md).
 - Sign-in through OpenID Connect, Google, GitHub or Microsoft, or an authenticating reverse proxy, with `ADMIN` and `DEVELOPER` roles. See [Authentication & Access Control](../developers/admin/authentication.md).
 - Completing a test or rollout keeps what users were getting; abandoning it removes it.
+- An **Available to web** setting on each flag, off by default, marks the flags a server may send to browsers in a [browser document](browser-document.md). Apps ignore it.
 - Upgrading from an earlier build: read the [1.0.0 version notes](../developers/admin/upgrading.md#100).
 
 **Swift SDK.**

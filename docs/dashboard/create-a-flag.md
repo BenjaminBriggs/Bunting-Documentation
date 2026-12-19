@@ -18,7 +18,7 @@ Keys are unique within an app. The form flags a key that isn't valid as you type
     The form accepts two kinds of key that publishing rejects: a single character, and a key longer than 64 characters in total (the form only limits each namespace segment, to 50). The flag saves, but from then on validating and publishing the app fail with a server error until you delete it. Keep keys between 2 and 64 characters.
 
 !!! warning
-    The key and the type are fixed once the flag is created. Apps ship generated, strongly typed code for both, so changing either would break apps already in the field. Pick a key and type you're happy to keep. The display name, description and group can be edited at any time.
+    The key and the type are fixed once the flag is created. Apps ship generated, strongly typed code for both, so changing either would break apps already in the field. Pick a key and type you're happy to keep. The display name, description, group and [web setting](#available-to-web) can be edited at any time.
 
 ## Step 3: Pick a type
 
@@ -55,6 +55,12 @@ Click **Create flag**. The flag now appears on the Flags list. From there you ca
 - change its defaults: click a **Default** value in an environment column, or choose **Edit** from the **⋮** menu (both open the edit form);
 - add a targeting rule in one environment with the **+** next to **Variants** (see [Flags & Variants](../concepts/flags-and-variants.md#conditional));
 - attach it to a test or rollout with the **+** next to **Tests & Rollouts** (see [Run an A/B Test](ab-test.md) and [Run a Gradual Rollout](gradual-rollout.md)).
+
+## Available to web
+
+Both the create and edit forms have an **Available to web** setting, off by default. Turn it on only for flags a website needs. Websites never download your configuration the way apps do: your own server works out each visitor's values and sends the browser only the flags that are available to web. A flag with the setting off never reaches a browser, and the setting changes nothing for your apps.
+
+The Flags list marks the flags that are available to web, and can be filtered to show only those, or only the others. For developers, the published flag carries `"browser": true`; see [Browser Document](../reference/browser-document.md).
 
 ## Your change is not live yet
 

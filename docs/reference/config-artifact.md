@@ -2,6 +2,8 @@
 
 The config artifact is a single static JSON file that holds every flag, test and rollout for one app in all three environments. The admin publishes it to object storage behind a CDN together with a detached JWS signature; the SDKs fetch it, verify the signature offline, decode it and evaluate every flag locally. This page is the wire contract shared by the admin and both SDKs.
 
+Browsers never receive the artifact. A server evaluates it for each visitor and sends the browser a [browser document](browser-document.md) instead, holding only the values of flags marked available to web.
+
 The contract is defined by code, and this page describes that code:
 
 - The admin's reference decoder, [`src/lib/artifact-decoder.ts`](https://github.com/BenjaminBriggs/Bunting-Admin/blob/main/src/lib/artifact-decoder.ts), defines how an artifact decodes.
@@ -126,6 +128,7 @@ The `/` separator creates namespaces for the generated accessors; see the codege
 | `type` | Yes | One of `bool`, `string`, `int`, `double`, `date`, `json`. Every value in the flag decodes by this type; see [Typed values](#typed-values). |
 | `description` | No | A string. The admin always writes it, as an empty string when the flag has none. |
 | `deprecated` | No | Only the JSON value `true` counts. The admin writes it for archived flags, which stay in the artifact so shipped apps keep resolving them. SDK codegen marks the accessor deprecated, and the SDKs fire `didReadDeprecatedFlag` on first read. |
+| `browser` | No | Only the JSON value `true` counts: a server may send this flag's evaluated value to browsers, in a [browser document](browser-document.md). Absent, or any other value, means it may not. The admin writes `"browser": true` for flags marked [available to web](../dashboard/create-a-flag.md#available-to-web) and leaves the key out otherwise. Mobile SDKs ignore it. |
 | `development`, `beta`, `production` | Yes | One environment object each. An SDK uses only the object for the environment it was configured with. |
 
 Each environment object:
@@ -214,6 +217,12 @@ A condition has a `type`, an `operator` and `values`, an array of strings. Condi
 
 **Conditions are AND-only.** A variant, test or rollout matches only if every one of its conditions matches, and an empty list matches. There is no OR within a list; express OR as separate variants.
 
+**A condition on a missing context value never matches**, whatever its operator: with no value to compare, `does_not_equals` and `not_in` fail too. **An empty string counts as missing**, so a condition on an empty value never matches either, and an empty version or build number doesn't compare as 0. On a device only `device_class`, `region` and the reserved `manufacturer` attribute can be missing (see [Context values](#context-values)), but any value can be empty, for example in a context the app builds itself. A server evaluating for a browser often has far less: only the identifier used for [bucketing](#bucketing) is certain, so a condition on `os_version`, say, never matches there. Three sets in the conformance bundle pin this rule:
+
+- `evaluation`, for the values a device can miss.
+- `empty_fields`, for an empty value in every version and list condition type with each of its operators, and in `manufacturer`.
+- `absent_fields`, one of the [server sets](../contributing/changing-the-contract.md#server-sets), for a missing value in every version and list condition type with each of its operators.
+
 A condition whose type or operator a decoder doesn't recognize, or whose `values` are not all strings, never matches (see [Decoding rules](#decoding-rules-v1-contract)). So does a recognized operator used with a type it doesn't apply to, such as `in` on `os_version` or `custom` on `platform`. That one is decided at evaluation, not by the decoder, and the admin doesn't refuse it at publish. `custom_attribute` conditions accept any recognized operator (see [Custom attribute conditions](#custom-attribute-conditions)).
 
 The admin's condition editor keeps a client-side `id` on each condition; the generator strips it, so `id` never appears in the artifact.
@@ -222,7 +231,7 @@ The admin's condition editor keeps a client-side `id` on each condition; the gen
 
 Types `os_version` and `app_version`. The SDKs compare versions numerically, segment by segment:
 
-1. Each version string becomes the list of its digit runs, so every non-digit character acts as a separator. `18.5.0` is `[18, 5, 0]`, `2.0` is `[2, 0]` and `1.2.3-beta4` is `[1, 2, 3, 4]`. A string with no digits is the empty list.
+1. Each version string becomes the list of its digit runs, so every non-digit character acts as a separator. `18.5.0` is `[18, 5, 0]`, `2.0` is `[2, 0]` and `1.2.3-beta4` is `[1, 2, 3, 4]`. A non-empty string with no digits, such as `unknown`, is the empty list.
 2. Two lists compare element by element; missing elements count as 0. So `2.0` equals `2.0.0`, and `10.0` is greater than `9.9`.
 
 | Operator | Matches when the device's version is |
@@ -239,13 +248,13 @@ Values after the first are ignored by the single-value operators. A missing `val
 
 ### Build number conditions
 
-Type `build_number` takes the same seven operators, but compares integers. The SDKs parse the device's build number as an integer and each target value as an integer.
+Type `build_number` takes the same seven operators, but compares integers. The SDKs parse the device's build number as an integer and each target value as an integer. An empty build number is missing, so no condition on it matches.
 
 - A target value that is not an integer makes the condition never match, for every operator.
 - `between` requires exactly two values, both integers, and is inclusive.
 
 !!! warning "Non-integer build numbers compare as 0"
-    A device build number that is not a plain integer is treated as `0`. iOS allows dotted `CFBundleVersion` values such as `1.2.3`, so on those apps every `build_number` condition compares `0` against its target. On Android, a `versionCode` above 2147483647 is also treated as `0`. This is current behavior and may change in a later contract revision.
+    A non-empty device build number that is not a plain integer is treated as `0`. iOS allows dotted `CFBundleVersion` values such as `1.2.3`, so on those apps every `build_number` condition compares `0` against its target. On Android, a `versionCode` above 2147483647 is also treated as `0`. This is current behavior and may change in a later contract revision.
 
 ### List conditions
 
@@ -256,7 +265,7 @@ Types `platform`, `device_class`, `device_model`, `region` and `language`.
 | `in` | The device's value is exactly equal to one of `values` |
 | `not_in` | The device's value is equal to none of `values` |
 
-Matching is exact and case-sensitive. If the device has no value for `device_class` or `region`, both `in` and `not_in` fail.
+Matching is exact and case-sensitive. If the device has no value, or an empty one, both `in` and `not_in` fail. On a device only `device_class` and `region` can have no value.
 
 `platform` values are `ios`, `android`, `macos`, `watchos`, `tvos`, `visionos` and `web`. `device_class` values are `phone`, `tablet`, `desktop`, `tv`, `watch` and `headset`. The two are independent axes: an iPad is `platform: ios` with `device_class: tablet`, and there is no `ipados` platform. The admin refuses to publish any other `platform` or `device_class` value. Its rule builder also offers the group tokens `everything` and `all_apple`; the generator expands them to concrete platforms (`everything` to all seven, `all_apple` to `ios`, `macos`, `watchos`, `tvos` and `visionos`), so tokens never reach the artifact.
 
@@ -264,7 +273,7 @@ Matching is exact and case-sensitive. If the device has no value for `device_cla
 
 Type `custom_attribute`. `values[0]` names the attribute; a condition with no values never matches. The admin always writes the operator `custom`. The SDKs require the operator to be one they recognize, but otherwise don't consult it.
 
-- **Reserved attributes** are populated by the SDK, not the app. The only reserved name is `manufacturer`. The condition matches when the device's manufacturer is one of `values[1]` onward. If the SDK has no manufacturer value, the condition fails; the app's resolver is never asked.
+- **Reserved attributes** are populated by the SDK, not the app. The only reserved name is `manufacturer`. The condition matches when the device's manufacturer is one of `values[1]` onward. If the SDK has no manufacturer value, or an empty one, the condition fails; the app's resolver is never asked.
 - **Any other name** is passed to the custom-attribute resolver the app registered at configure time, which returns true or false. `values[1]` onward are ignored. Without a resolver the condition fails.
 
 ```json

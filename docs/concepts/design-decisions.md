@@ -52,7 +52,9 @@ Details are in the [Security Model](security-model.md) and [Signing Keys & Secur
 **Costs.**
 
 - Every device receives the full artifact, including every environment's rules. The artifact isn't personalized, and flag rules must not encode secrets (Bunting's security model is tamper detection, not confidentiality).
-- The evaluation engine is implemented twice, in the Swift and Kotlin SDKs. The admin keeps TypeScript reference implementations of bucketing and evaluation, used only to generate the cross-SDK conformance vectors that pin the shared contract (bundle `2026-10-17.2`); the dashboard doesn't evaluate flags.
+- The evaluation engine is implemented twice, in the Swift and Kotlin SDKs. The admin keeps TypeScript reference implementations of bucketing and evaluation, used only to generate the cross-SDK conformance vectors that pin the shared contract (the bundle each release is certified against is on [Compatibility](../reference/compatibility.md)); the dashboard doesn't evaluate flags.
+
+**Browsers are the exception.** A browser never receives the artifact. A server you run evaluates it for each visitor and sends the browser only the values of flags marked available to web, in a [browser document](../reference/browser-document.md). A browser is untrusted, and anything a page downloads can be read with no effort, so handing it the artifact would show every visitor every flag's rules, targeting and test setup. Your server evaluates the same static artifact itself, so Bunting still runs no evaluation service and the admin stays out of the read path.
 
 ## DD-005: Type safety via build-time codegen
 

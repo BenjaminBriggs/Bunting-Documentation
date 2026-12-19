@@ -20,7 +20,7 @@ The Flags screen lists every flag for the current app, with a search box (press 
 - **Expanded** (click the card), it shows one column per [environment](environments.md). Each column has three parts: **Tests & Rollouts**, **Variants** (targeting rules) and **Default**.
 - The **⋮** menu holds **Edit** (**View** for an archived flag), **Archive** (only once the flag has been published) or **Unarchive**, and **Delete**. Delete stays disabled until a published flag has been archived and that archive published; its tooltip says which step is missing.
 
-If you give flags a **group** label, the list is organized by group. Archived flags sit in their own section at the bottom, collapsed by default.
+If you give flags a **group** label, the list is organized by group. Archived flags sit in their own section at the bottom, collapsed by default. Flags that are [available to web](create-a-flag.md#available-to-web) are marked, and a filter shows only those flags or only the others.
 
 Start here: [Create a Feature Flag](create-a-flag.md) and [Turn a Feature On or Off](kill-switch.md).
 
